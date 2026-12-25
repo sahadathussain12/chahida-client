@@ -19,6 +19,7 @@ import {
   FiLogIn,
   FiLogOut,
   FiUserPlus,
+  FiBriefcase,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
@@ -71,6 +72,11 @@ export function Nav() {
             <Link href="/dashboard/admin" className="hover:text-white">
               Admin
             </Link>
+            {(user?.role === "SELLER" || user?.role === "ADMIN") && (
+              <Link href="/dashboard/seller" className="hover:text-white">
+                Seller
+              </Link>
+            )}
           </nav>
           <div className="ml-auto flex items-center gap-2 relative">
             {user ? (
@@ -190,6 +196,15 @@ export function Nav() {
                     {label}
                   </Link>
                 ))}
+                {(user?.role === "SELLER" || user?.role === "ADMIN") && (
+                  <Link
+                    href="/dashboard/seller"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                  >
+                    <FiBriefcase size={20} className="text-[#06B6D4]" /> Seller Dashboard
+                  </Link>
+                )}
                 {user ? (
                   <>
                     <p className="px-3 pt-3 text-sm text-zinc-400">

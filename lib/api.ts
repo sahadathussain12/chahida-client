@@ -18,6 +18,7 @@ export async function apiFetch(path: string, init?: RequestInit) {
       ...(init?.headers || {}),
     },
   });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `API ${res.status}`);
+  return data;
 }

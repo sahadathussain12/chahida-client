@@ -39,7 +39,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       if (!res.ok) throw new Error(data.error || "Something went wrong");
       login(data.token, data.user);
       toast.success(mode === "register" ? "Account তৈরি হয়েছে! স্বাগতম 🎉" : "Login হয়েছে! স্বাগতম 🎉");
-      router.push(data.user.role === "ADMIN" ? "/dashboard/admin" : "/");
+      router.push(
+        data.user.role === "ADMIN"
+          ? "/dashboard/admin"
+          : data.user.role === "SELLER"
+            ? "/dashboard/seller"
+            : "/",
+      );
     } catch (err) {
       toast.error(
         err instanceof TypeError
