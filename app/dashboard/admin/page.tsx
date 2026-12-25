@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PRODUCTS, fmt, Product } from "@/lib/data";
 import { toast } from "react-toastify";
 import { useStore } from "@/components/store";
+import { Coupon, DeliveryZone, SEED_COUPONS, SEED_ZONES } from "@/lib/commerce";
 export default function Admin() {
   const { orders, updateOrder } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
@@ -36,6 +37,73 @@ export default function Admin() {
       toast.success("Product deleted ✓ (server)");
     } catch {
       toast.success("Product deleted ✓ (local preview)");
+    }
+  };
+  // Coupons + zones: server first, seed fallback; add/delete update locally
+  // too, so the preview works even when the server is offline / not admin.
+  const [coupons, setCoupons] = useState<Coupon[]>(SEED_COUPONS);
+  const [zones, setZones] = useState<DeliveryZone[]>(SEED_ZONES);
+  const [couponDraft, setCouponDraft] = useState({ code: "", type: "PERCENT", value: 10, minOrder: 0 });
+  const [zoneDraft, setZoneDraft] = useState({ name: "", charge: 60, freeAbove: 0 });
+  useEffect(() => {
+    apiFetch("/api/coupons").then((d) => d.coupons?.length && setCoupons(d.coupons)).catch(() => {});
+    apiFetch("/api/zones").then((d) => d.zones?.length && setZones(d.zones)).catch(() => {});
+  }, []);
+  const addCoupon = async () => {
+    const code = couponDraft.code.trim().toUpperCase();
+    if (!code) return toast.error("Coupon code লিখুন");
+    const coupon: Coupon = {
+      code,
+      type: couponDraft.type as Coupon["type"],
+      value: couponDraft.type === "FREE_DELIVERY" ? 0 : Number(couponDraft.value) || 0,
+      minOrder: Number(couponDraft.minOrder) || 0,
+      active: true,
+    };
+    setCoupons((cs) => [coupon, ...cs.filter((c) => c.code !== code)]);
+    setCouponDraft({ ...couponDraft, code: "" });
+    try {
+      await apiFetch("/api/coupons", { method: "POST", body: JSON.stringify(coupon) });
+      toast.success("Coupon added ✓ (server)");
+    } catch {
+      toast.success("Coupon added ✓ (local preview — admin login + server লাগবে save করতে)");
+    }
+  };
+  const deleteCoupon = async (code: string) => {
+    if (!confirm(`Coupon "${code}" delete করবেন?`)) return;
+    setCoupons((cs) => cs.filter((c) => c.code !== code));
+    try {
+      await apiFetch(`/api/coupons/${code}`, { method: "DELETE" });
+      toast.success("Coupon deleted ✓ (server)");
+    } catch {
+      toast.success("Coupon deleted ✓ (local preview)");
+    }
+  };
+  const addZone = async () => {
+    if (!zoneDraft.name.trim()) return toast.error("Zone-এর নাম লিখুন");
+    const zone: DeliveryZone = {
+      id: "zone-" + Date.now(),
+      name: zoneDraft.name.trim(),
+      charge: Number(zoneDraft.charge) || 0,
+      freeAbove: Number(zoneDraft.freeAbove) > 0 ? Number(zoneDraft.freeAbove) : null,
+    };
+    setZones((zs) => [...zs, zone]);
+    setZoneDraft({ name: "", charge: 60, freeAbove: 0 });
+    try {
+      const d = await apiFetch("/api/zones", { method: "POST", body: JSON.stringify(zone) });
+      if (d.zone) setZones((zs) => zs.map((z) => (z.id === zone.id ? d.zone : z)));
+      toast.success("Zone added ✓ (server)");
+    } catch {
+      toast.success("Zone added ✓ (local preview — admin login + server লাগবে save করতে)");
+    }
+  };
+  const deleteZone = async (z: DeliveryZone) => {
+    if (!confirm(`Zone "${z.name}" delete করবেন?`)) return;
+    setZones((zs) => zs.filter((x) => x.id !== z.id));
+    try {
+      await apiFetch(`/api/zones/${z.id}`, { method: "DELETE" });
+      toast.success("Zone deleted ✓ (server)");
+    } catch {
+      toast.success("Zone deleted ✓ (local preview)");
     }
   };
   useEffect(() => {
@@ -171,6 +239,59 @@ export default function Admin() {
           <p className="text-xs text-zinc-500 mt-3">
             ⚠️ Low stock: {low.map((x) => x.title).join(", ") || "নেই"}
           </p>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6 mt-10">
+        <div>
+          <h2 className="text-xl font-extrabold mb-3">Coupons ({coupons.length}) 🎟️</h2>
+          <div className="bg-[#111114] border border-[#27272A] rounded-2xl p-3">
+            <div className="flex flex-wrap gap-2">
+              <input value={couponDraft.code} onChange={(e) => setCouponDraft({ ...couponDraft, code: e.target.value.toUpperCase() })} className="flex-1 min-w-32 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm uppercase" placeholder="CODE" />
+              <select value={couponDraft.type} onChange={(e) => setCouponDraft({ ...couponDraft, type: e.target.value })} className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm">
+                <option value="PERCENT">% ছাড়</option>
+                <option value="FLAT">৳ ছাড়</option>
+                <option value="FREE_DELIVERY">Free delivery</option>
+              </select>
+              <input type="number" value={couponDraft.value} onChange={(e) => setCouponDraft({ ...couponDraft, value: Number(e.target.value) })} className="w-20 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Value" />
+              <input type="number" value={couponDraft.minOrder} onChange={(e) => setCouponDraft({ ...couponDraft, minOrder: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Min ৳" />
+              <button onClick={addCoupon} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold text-sm">+ Add</button>
+            </div>
+            <div className="divide-y divide-zinc-900 mt-2">
+              {coupons.map((c) => (
+                <div key={c.code} className="py-2.5 text-sm flex items-center gap-3">
+                  <span className="font-bold mono">{c.code}</span>
+                  <span className="text-zinc-400">
+                    {c.type === "PERCENT" ? `${c.value}% ছাড়` : c.type === "FLAT" ? `${fmt(c.value)} ছাড়` : "Free delivery"}
+                    {c.minOrder ? ` · min ${fmt(c.minOrder)}` : ""}
+                    {c.active ? "" : " · inactive"}
+                  </span>
+                  <button onClick={() => deleteCoupon(c.code)} className="ml-auto px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900">🗑 Delete</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2 className="text-xl font-extrabold mb-3">Delivery Zones ({zones.length}) 🚚</h2>
+          <div className="bg-[#111114] border border-[#27272A] rounded-2xl p-3">
+            <div className="flex flex-wrap gap-2">
+              <input value={zoneDraft.name} onChange={(e) => setZoneDraft({ ...zoneDraft, name: e.target.value })} className="flex-1 min-w-32 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Zone name" />
+              <input type="number" value={zoneDraft.charge} onChange={(e) => setZoneDraft({ ...zoneDraft, charge: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Charge ৳" />
+              <input type="number" value={zoneDraft.freeAbove} onChange={(e) => setZoneDraft({ ...zoneDraft, freeAbove: Number(e.target.value) })} className="w-28 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Free ≥ ৳" />
+              <button onClick={addZone} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold text-sm">+ Add</button>
+            </div>
+            <div className="divide-y divide-zinc-900 mt-2">
+              {zones.map((z) => (
+                <div key={z.id} className="py-2.5 text-sm flex items-center gap-3">
+                  <span className="flex-1">{z.name}</span>
+                  <span className="text-[#06B6D4] font-bold">{fmt(z.charge)}</span>
+                  <span className="text-zinc-500 text-xs">{z.freeAbove ? `free ≥ ${fmt(z.freeAbove)}` : "no free"}</span>
+                  <button onClick={() => deleteZone(z)} className="px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900">🗑 Delete</button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

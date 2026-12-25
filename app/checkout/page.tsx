@@ -1,9 +1,17 @@
 "use client";
 import { apiFetch } from "@/lib/api";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { fmt, priceOf, ZONES, Order } from "@/lib/data";
+import { fmt, priceOf, Order } from "@/lib/data";
+import {
+  Coupon,
+  DeliveryZone,
+  SEED_COUPONS,
+  SEED_ZONES,
+  deliveryCharge,
+  validateCouponLocal,
+} from "@/lib/commerce";
 import { useStore } from "@/components/store";
 import { toast } from "react-toastify";
 const METHODS = [
@@ -21,12 +29,42 @@ export default function Checkout() {
     phone: "",
     email: "",
     address: "",
-    zone: "moulvibazar",
+    zone: "sylhet-moulvibazar",
     method: "BKASH",
   });
   const [busy, setBusy] = useState(false);
-  const fee = ZONES.find((z) => z.id === form.zone)?.fee ?? 60;
-  const total = cartTotal + (cart.length ? fee : 0);
+  // Coupons + zones: server first, seed fallback when offline.
+  const [coupons, setCoupons] = useState<Coupon[]>(SEED_COUPONS);
+  const [zones, setZones] = useState<DeliveryZone[]>(SEED_ZONES);
+  const [couponInput, setCouponInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number; freeDelivery: boolean } | null>(null);
+  useEffect(() => {
+    apiFetch("/api/coupons").then((d) => d.coupons?.length && setCoupons(d.coupons)).catch(() => {});
+    apiFetch("/api/zones").then((d) => d.zones?.length && setZones(d.zones)).catch(() => {});
+  }, []);
+  const zone = zones.find((z) => z.id === form.zone) || zones[0];
+  const discount = applied ? Math.min(applied.discount, cartTotal) : 0;
+  const fee = cart.length ? deliveryCharge(zone, cartTotal, applied?.freeDelivery) : 0;
+  const total = cartTotal - discount + fee;
+
+  const applyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return toast.error("Coupon code লিখুন");
+    try {
+      const d = await apiFetch("/api/coupons/validate", {
+        method: "POST",
+        body: JSON.stringify({ code, subtotal: cartTotal }),
+      });
+      setApplied({ code, discount: d.discount || 0, freeDelivery: !!d.freeDelivery });
+      toast.success(`Coupon applied ✅ ${code}`);
+    } catch {
+      // Server offline or coupon invalid — check locally for a clear message.
+      const local = validateCouponLocal(coupons, code, cartTotal);
+      if (!local.valid) return toast.error(local.error || "Coupon কাজ করছে না");
+      setApplied({ code, discount: local.discount || 0, freeDelivery: !!local.freeDelivery });
+      toast.success(`Coupon applied ✅ ${code} (preview)`);
+    }
+  };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cart.length) return toast.error("কার্ট খালি");
@@ -48,6 +86,8 @@ export default function Checkout() {
       }),
       totalAmount: total,
       shippingFee: fee,
+      couponCode: applied?.code,
+      discountAmount: discount || undefined,
       zone: form.zone,
       deliveryAddress: form.address,
       paymentMethod: form.method,
@@ -125,9 +165,10 @@ export default function Checkout() {
               onChange={(e) => setForm({ ...form, zone: e.target.value })}
               className={inp}
             >
-              {ZONES.map((z) => (
+              {zones.map((z) => (
                 <option key={z.id} value={z.id}>
-                  {z.name} — ডেলিভারি {fmt(z.fee)}
+                  {z.name} — ডেলিভারি {fmt(z.charge)}
+                  {z.freeAbove ? ` (free ≥ ${fmt(z.freeAbove)})` : ""}
                 </option>
               ))}
             </select>
@@ -165,9 +206,43 @@ export default function Checkout() {
               );
             })}
             <div className="flex justify-between text-sm py-1.5 text-zinc-400">
-              <span>ডেলিভারি ফি</span>
-              <span>{fmt(fee)}</span>
+              <span>Subtotal</span>
+              <span>{fmt(cartTotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-sm py-1.5 text-[#10B981]">
+                <span>Coupon ছাড় ({applied?.code})</span>
+                <span>−{fmt(discount)}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-sm py-1.5 text-zinc-400">
+              <span>ডেলিভারি ফি ({zone?.name})</span>
+              <span>{fee === 0 ? "FREE 🎉" : fmt(fee)}</span>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <input
+                placeholder="Coupon code (WELCOME10 / FREEDEL)"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#6366F1] uppercase"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                className="px-4 rounded-xl bg-[#6366F1] font-bold text-sm"
+              >
+                Apply
+              </button>
+            </div>
+            {applied && (
+              <p className="text-xs text-[#10B981] mt-2">
+                ✅ {applied.code} applied
+                {applied.freeDelivery ? " — free delivery" : ` — ছাড় ${fmt(discount)}`}{" "}
+                <button type="button" className="text-zinc-400 underline" onClick={() => setApplied(null)}>
+                  remove
+                </button>
+              </p>
+            )}
             <div className="flex justify-between font-extrabold text-lg border-t border-zinc-800 mt-2 pt-3">
               <span>সর্বমোট</span>
               <span className="text-[#06B6D4]">{fmt(total)}</span>
