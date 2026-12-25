@@ -2,6 +2,7 @@
 import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { fmt, priceOf, Order } from "@/lib/data";
 import {
@@ -199,7 +200,7 @@ export default function Checkout() {
               return (
                 <div key={i.id} className="flex justify-between text-sm py-1.5">
                   <span>
-                    {x.emoji} {x.title} × {i.qty}
+                    <span className="inline-flex items-center gap-2"><Image src={x.image} alt="" width={36} height={36} className="w-9 h-9 rounded-md object-cover" />{x.title} × {i.qty}</span>
                   </span>
                   <span>{fmt(priceOf(x) * i.qty)}</span>
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useStore } from "./store";
 import { useAuth } from "./auth-provider";
@@ -303,7 +304,7 @@ export function CartDrawer() {
                     key={i.id}
                     className="flex gap-3 bg-zinc-900/60 border border-zinc-800 rounded-xl p-3"
                   >
-                    <span className="text-3xl">{x.emoji}</span>
+                    <Image src={x.image} alt={x.title} width={56} height={56} className="w-14 h-14 rounded-lg object-cover shrink-0" />
                     <div className="flex-1">
                       <p className="text-sm font-semibold">{x.title}</p>
                       <p className="text-[#06B6D4] font-bold">{fmt(priceOf(x))}</p>

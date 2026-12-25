@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { agentReply, QUICK_CHIPS } from "@/lib/agent";
@@ -51,7 +52,7 @@ export function AgentChat({ full = false }: { full?: boolean }) {
                       key={id}
                       className="min-w-[150px] bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-left"
                     >
-                      <span className="text-3xl">{x.emoji}</span>
+                      <Image src={x.image} alt={x.title} width={48} height={48} className="w-12 h-12 rounded-lg object-cover shrink-0" />
                       <p className="text-xs font-semibold mt-1">{x.title}</p>
                       <p className="text-[#06B6D4] font-bold text-sm">{fmt(priceOf(x))}</p>
                       <div className="flex gap-1.5 mt-2">

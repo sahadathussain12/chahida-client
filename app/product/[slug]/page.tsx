@@ -1,6 +1,7 @@
 "use client";
 import { use } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { PRODUCTS, fmt, priceOf } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
@@ -21,8 +22,13 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="h-80 rounded-3xl bg-gradient-to-br from-indigo-950 via-zinc-900 to-cyan-950 border border-[#27272A] flex items-center justify-center text-[130px]">
-          {x.emoji}
+        <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-[#27272A] shadow-2xl shadow-indigo-950/50">
+          <Image src={x.image} alt={x.title} fill priority sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
+          {x.discountPrice && (
+            <span className="absolute left-4 top-4 bg-[#EF4444] text-white text-sm font-extrabold rounded-full px-3 py-1">
+              -{Math.round((1 - x.discountPrice / x.price) * 100)}% ছাড়
+            </span>
+          )}
         </div>
         <div>
           <h1 className="text-3xl font-extrabold">{x.title}</h1>

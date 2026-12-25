@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 // Animated banner hero (own content): product orbs grow/float in around the
 // headline, parallax on scroll, category marquee — dark indigo/cyan theme.
 const ORBS = [
-  { e: "🎧", label: "Earbuds ৳1,490", x: "4%", y: "12%", d: 0.1, s: 84 },
-  { e: "🍯", label: "খাঁটি মধু", x: "86%", y: "8%", d: 0.25, s: 76 },
-  { e: "☂️", label: "ছাতা ৳520", x: "10%", y: "62%", d: 0.4, s: 72 },
-  { e: "⌚", label: "Smartwatch", x: "84%", y: "58%", d: 0.55, s: 88 },
-  { e: "🍵", label: "সিলেটের চা", x: "22%", y: "4%", d: 0.7, s: 62 },
-  { e: "🔋", label: "Power Bank", x: "70%", y: "78%", d: 0.85, s: 66 },
-  { e: "👶", label: "বেবি কেয়ার", x: "30%", y: "80%", d: 1.0, s: 60 },
-  { e: "🌀", label: "মিনি ফ্যান", x: "66%", y: "2%", d: 1.15, s: 58 },
+  { e: "🎧", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=300&q=80&auto=format&fit=crop", label: "Earbuds ৳1,490", x: "4%", y: "12%", d: 0.1, s: 84 },
+  { e: "🍯", img: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=300&q=80&auto=format&fit=crop", label: "খাঁটি মধু", x: "86%", y: "8%", d: 0.25, s: 76 },
+  { e: "☂️", img: "https://images.unsplash.com/photo-1501999635878-71cb5379c2d8?w=300&q=80&auto=format&fit=crop", label: "ছাতা ৳520", x: "10%", y: "62%", d: 0.4, s: 72 },
+  { e: "⌚", img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300&q=80&auto=format&fit=crop", label: "Smartwatch", x: "84%", y: "58%", d: 0.55, s: 88 },
+  { e: "🍵", img: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=300&q=80&auto=format&fit=crop", label: "সিলেটের চা", x: "22%", y: "4%", d: 0.7, s: 62 },
+  { e: "🔋", img: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=300&q=80&auto=format&fit=crop", label: "Power Bank", x: "70%", y: "78%", d: 0.85, s: 66 },
+  { e: "👶", img: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=300&q=80&auto=format&fit=crop", label: "বেবি কেয়ার", x: "30%", y: "80%", d: 1.0, s: 60 },
+  { e: "🌀", img: "https://images.unsplash.com/photo-1565151443833-29bf2ba5dd8d?w=300&q=80&auto=format&fit=crop", label: "মিনি ফ্যান", x: "66%", y: "2%", d: 1.15, s: 58 },
 ];
 const WORDS = ["প্রতিদিনের", "চাহিদা,", "এক", "ঠিকানায়"];
 export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void }) {
@@ -54,10 +55,10 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           style={{ left: o.x, top: o.y }}
         >
           <div
-            className="rounded-full bg-[#111114]/90 border border-[#27272A] shadow-2xl shadow-indigo-950/60 flex items-center justify-center"
+            className="relative rounded-full overflow-hidden bg-[#111114]/90 border-2 border-[#27272A] shadow-2xl shadow-indigo-950/60 flex items-center justify-center"
             style={{ width: o.s, height: o.s, fontSize: o.s * 0.48 }}
           >
-            {o.e}
+            <Image src={o.img} alt={o.label} fill sizes="96px" className="object-cover" />
           </div>
           <span className="mt-1.5 text-[10px] font-semibold bg-zinc-900/90 border border-zinc-800 rounded-full px-2 py-0.5 whitespace-nowrap">
             {o.label}

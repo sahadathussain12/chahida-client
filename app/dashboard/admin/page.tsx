@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { PRODUCTS, fmt, Product } from "@/lib/data";
@@ -196,7 +197,7 @@ export default function Admin() {
             {products.map((x) => (
               <div key={x.id} className="p-3 text-sm">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">{x.emoji}</span>
+                  <Image src={x.image} alt={x.title} width={44} height={44} className="w-11 h-11 rounded-lg object-cover shrink-0" />
                   <span className="flex-1">{x.title}</span>
                   <span className="text-[#06B6D4] font-bold">{fmt(x.discountPrice ?? x.price)}</span>
                   <span className={x.stock < 20 ? "text-[#F59E0B] font-bold" : "text-zinc-500"}>
