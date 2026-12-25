@@ -2,6 +2,7 @@ import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { StoreProvider } from "@/components/store";
+import { AuthProvider } from "@/components/auth-provider";
 import { Nav, CartDrawer, Footer } from "@/components/chrome";
 import { AgentWidget } from "@/components/agent-chat";
 import { WhatsAppButton } from "@/components/whatsapp";
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="bn">
       <body>
         <StoreProvider>
+          <AuthProvider>
           <Nav />
           <main className="min-h-[70vh]">{children}</main>
           <Footer />
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AgentWidget />
           <WhatsAppButton />
           <ToastContainer position="top-center" theme="dark" autoClose={2200} />
+        </AuthProvider>
         </StoreProvider>
       </body>
     </html>

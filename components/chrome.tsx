@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "./store";
+import { useAuth } from "./auth-provider";
 import { fmt, priceOf } from "@/lib/data";
 import {
   FiShoppingCart,
@@ -14,6 +15,9 @@ import {
   FiMenu,
   FiGrid,
   FiSettings,
+  FiLogIn,
+  FiLogOut,
+  FiUserPlus,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
@@ -28,6 +32,7 @@ const MOBILE_MENU_LINKS = [
 ];
 export function Nav() {
   const { cartCount, setCartOpen, notifs, markRead } = useStore();
+  const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const unread = notifs.filter((n) => !n.read).length;
@@ -67,6 +72,27 @@ export function Nav() {
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-2 relative">
+            {user ? (
+              <span className="hidden sm:flex items-center gap-2 text-sm">
+                <span className="font-semibold max-w-[140px] truncate">{user.name}</span>
+                <span className="text-[10px] rounded-full bg-[#6366F1]/20 text-[#a5b4fc] px-2 py-0.5 font-bold">
+                  {user.role}
+                </span>
+                <button
+                  onClick={logout}
+                  className="flex items-center gap-1 text-zinc-300 hover:text-white font-semibold"
+                >
+                  <FiLogOut size={16} /> Logout
+                </button>
+              </span>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-zinc-200 hover:text-white px-2"
+              >
+                <FiLogIn size={17} /> Login
+              </Link>
+            )}
             <a
               href={whatsappLink()}
               target="_blank"
@@ -163,6 +189,39 @@ export function Nav() {
                     {label}
                   </Link>
                 ))}
+                {user ? (
+                  <>
+                    <p className="px-3 pt-3 text-sm text-zinc-400">
+                      {user.name} · <span className="font-bold text-[#a5b4fc]">{user.role}</span>
+                    </p>
+                    <button
+                      onClick={() => {
+                        logout();
+                        setMenuOpen(false);
+                      }}
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white text-left"
+                    >
+                      <FiLogOut size={20} className="text-[#06B6D4]" /> Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                    >
+                      <FiLogIn size={20} className="text-[#06B6D4]" /> Login
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                    >
+                      <FiUserPlus size={20} className="text-[#06B6D4]" /> Register
+                    </Link>
+                  </>
+                )}
                 <a
                   href={whatsappLink()}
                   target="_blank"
