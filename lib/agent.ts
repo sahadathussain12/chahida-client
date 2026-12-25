@@ -27,9 +27,10 @@ export type AgentReply = {
 };
 
 type Lang = "bn" | "banglish" | "en";
-// Pick the reply in the user's language: t(lang, bangla, banglish, english)
-const t = (lang: Lang, bn: string, banglish: string, en: string) =>
-  lang === "bn" ? bn : lang === "banglish" ? banglish : en;
+// Sahadat wants the bot to speak Bangla by default: always reply in Bangla
+// script, even when the user writes Banglish/English. Product names stay
+// as-is inside the Bangla sentences. (banglish/en kept for reference.)
+const t = (_lang: Lang, bn: string, _banglish: string, _en: string) => bn;
 
 // ── Language detection: Bangla script → bn, Roman Bangla words → banglish ──
 const BANGLISH_WORDS = [
@@ -522,10 +523,10 @@ function giftPool(person: ReturnType<typeof giftPerson>): Product[] {
 }
 
 export const QUICK_CHIPS = [
-  "Assalamu alaikum",
+  "আসসালামু আলাইকুম",
   "২৫০০ টাকায় উপহার চাই",
-  "Amar order kothay?",
+  "আমার অর্ডার কোথায়?",
   "বৃষ্টির জন্য কী আছে?",
-  "Delivery charge koto?",
+  "ডেলিভারি চার্জ কত?",
   "ওয়ারেন্টি চেক করব",
 ];
