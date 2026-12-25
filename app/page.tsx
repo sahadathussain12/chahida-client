@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <div className="max-w-7xl mx-auto px-4">
       <AnimatedHero q={q} setQ={setQ} />
-      <section className="grid grid-cols-4 lg:grid-cols-9 gap-2.5">
+      <section id="categories" className="grid grid-cols-4 lg:grid-cols-9 gap-2.5 scroll-mt-20">
         <button
           onClick={() => setCat("all")}
           className={`rounded-2xl border p-3 text-center ${cat === "all" ? "border-[#6366F1] bg-indigo-950/50" : "border-[#27272A] bg-[#111114]"}`}

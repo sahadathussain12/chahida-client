@@ -11,18 +11,38 @@ import {
   FiPackage,
   FiShield,
   FiMessageCircle,
+  FiMenu,
+  FiGrid,
+  FiSettings,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 import { whatsappLink, WHATSAPP_NUMBER, WHATSAPP_IS_DEMO } from "./whatsapp";
+const MOBILE_MENU_LINKS = [
+  { href: "/", label: "Home", Icon: FiHome },
+  { href: "/#categories", label: "Shop / Categories", Icon: FiGrid },
+  { href: "/orders", label: "My Orders", Icon: FiPackage },
+  { href: "/dashboard/vault", label: "Warranty Vault", Icon: FiShield },
+  { href: "/assistant", label: "AI Assistant", Icon: FiMessageCircle },
+  { href: "/dashboard/admin", label: "Admin", Icon: FiSettings },
+];
 export function Nav() {
   const { cartCount, setCartOpen, notifs, markRead } = useStore();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const unread = notifs.filter((n) => !n.read).length;
   return (
     <>
       <header className="sticky top-0 z-40 backdrop-blur bg-[#09090B]/85 border-b border-[#27272A]">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+          <button
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            className="md:hidden p-2 -ml-2 rounded-full hover:bg-zinc-800"
+          >
+            <FiMenu size={24} />
+          </button>
           <Link href="/" className="text-xl font-extrabold">
             চাহিদা{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
@@ -98,6 +118,67 @@ export function Nav() {
           </div>
         </div>
       </header>
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMenuOpen(false)}
+              className="md:hidden fixed inset-0 bg-black/60 z-50"
+            />
+            <motion.aside
+              initial={{ x: -320 }}
+              animate={{ x: 0 }}
+              exit={{ x: -320 }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="md:hidden fixed left-0 top-0 h-full w-[84vw] max-w-xs bg-[#111114] border-r border-[#27272A] z-50 p-5 flex flex-col"
+              aria-label="Mobile menu"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-lg font-extrabold">
+                  চাহিদা{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
+                    Chahida
+                  </span>
+                </p>
+                <button
+                  aria-label="Close menu"
+                  onClick={() => setMenuOpen(false)}
+                  className="p-2 rounded-full hover:bg-zinc-800"
+                >
+                  <FiX size={22} />
+                </button>
+              </div>
+              <nav className="mt-6 flex flex-col gap-1 text-[15px]">
+                {MOBILE_MENU_LINKS.map(({ href, label, Icon }) => (
+                  <Link
+                    key={href + label}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                  >
+                    <Icon size={20} className="text-[#06B6D4]" />
+                    {label}
+                  </Link>
+                ))}
+                <a
+                  href={whatsappLink()}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-[#25D366] hover:bg-zinc-800"
+                >
+                  <FaWhatsapp size={20} />
+                  WhatsApp{WHATSAPP_IS_DEMO ? " (demo)" : `: ${WHATSAPP_NUMBER}`}
+                </a>
+              </nav>
+              <p className="mt-auto text-xs text-zinc-500">প্রতিদিনের চাহিদা, এক ঠিকানায়।</p>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111114]/95 backdrop-blur border-t border-[#27272A] grid grid-cols-5 text-[11px]">
         {[
           ["/", FiHome, "Home"],
