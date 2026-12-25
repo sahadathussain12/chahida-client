@@ -1,0 +1,186 @@
+"use client";
+import { apiFetch } from "@/lib/api";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { fmt, priceOf, ZONES, Order } from "@/lib/data";
+import { useStore } from "@/components/store";
+import { toast } from "react-toastify";
+const METHODS = [
+  { id: "BKASH", name: "bKash", emoji: "🩷", note: "মোবাইল ব্যাংকিং" },
+  { id: "NAGAD", name: "Nagad", emoji: "🟠", note: "মোবাইল ব্যাংকিং" },
+  { id: "ROCKET", name: "Rocket", emoji: "🚀", note: "ডাচ-বাংলা ব্যাংক" },
+  { id: "STRIPE", name: "Card (Stripe)", emoji: "💳", note: "Visa / Mastercard" },
+  { id: "COD", name: "Cash on Delivery", emoji: "💵", note: "পণ্য হাতে পেয়ে টাকা" },
+];
+export default function Checkout() {
+  const { cart, cartTotal, product, saveOrder, clearCart, notify } = useStore();
+  const router = useRouter();
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    zone: "moulvibazar",
+    method: "BKASH",
+  });
+  const [busy, setBusy] = useState(false);
+  const fee = ZONES.find((z) => z.id === form.zone)?.fee ?? 60;
+  const total = cartTotal + (cart.length ? fee : 0);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cart.length) return toast.error("কার্ট খালি");
+    setBusy(true);
+    const order: Order = {
+      orderNumber: "CHD-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      customerName: form.name,
+      customerPhone: form.phone,
+      customerEmail: form.email,
+      items: cart.map((i) => {
+        const x = product(i.id)!;
+        return {
+          id: x.id,
+          title: x.title,
+          qty: i.qty,
+          price: priceOf(x),
+          warrantyMonths: x.warrantyMonths,
+        };
+      }),
+      totalAmount: total,
+      shippingFee: fee,
+      zone: form.zone,
+      deliveryAddress: form.address,
+      paymentMethod: form.method,
+      paymentStatus: form.method === "COD" ? "UNPAID" : "UNPAID",
+      orderStatus: "PENDING",
+      idempotencyKey: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    };
+    try {
+      await apiFetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order),
+      });
+    } catch {}
+    saveOrder(order);
+    clearCart();
+    notify("অর্ডার তৈরি হয়েছে ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
+    toast.success(
+      form.method === "COD"
+        ? "অর্ডার সম্পন্ন! ডেলিভারিতে টাকা দিন 💵"
+        : "অর্ডার তৈরি (PENDING/UNPAID) — My Orders থেকে Pay Now করুন",
+    );
+    router.push("/orders");
+  };
+  const inp =
+    "w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-[#6366F1]";
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-extrabold">Checkout</h1>
+      {cart.length === 0 ? (
+        <p className="text-zinc-400 mt-6">
+          কার্ট খালি।{" "}
+          <Link href="/" className="text-[#06B6D4]">
+            কেনাকাটা করুন →
+          </Link>
+        </p>
+      ) : (
+        <form onSubmit={submit} className="grid md:grid-cols-5 gap-6 mt-6">
+          <div className="md:col-span-3 space-y-3 bg-[#111114] border border-[#27272A] rounded-2xl p-5">
+            <h2 className="font-bold">ডেলিভারির তথ্য</h2>
+            <input
+              required
+              placeholder="আপনার নাম *"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className={inp}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                required
+                placeholder="মোবাইল নম্বর *"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={inp}
+              />
+              <input
+                type="email"
+                placeholder="ইমেইল"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={inp}
+              />
+            </div>
+            <textarea
+              required
+              placeholder="সম্পূর্ণ ঠিকানা *"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              className={inp}
+              rows={2}
+            />
+            <select
+              value={form.zone}
+              onChange={(e) => setForm({ ...form, zone: e.target.value })}
+              className={inp}
+            >
+              {ZONES.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.name} — ডেলিভারি {fmt(z.fee)}
+                </option>
+              ))}
+            </select>
+            <h2 className="font-bold pt-2">পেমেন্ট মাধ্যম</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {METHODS.map((m) => (
+                <button
+                  type="button"
+                  key={m.id}
+                  onClick={() => setForm({ ...form, method: m.id })}
+                  className={`rounded-xl border p-3.5 text-left ${form.method === m.id ? "border-[#6366F1] bg-indigo-950/50" : "border-zinc-800 bg-zinc-900/50"}`}
+                >
+                  <span className="text-2xl block">{m.emoji}</span>
+                  <span className="font-bold text-sm block mt-1">{m.name}</span>
+                  <span className="text-[11px] text-zinc-400">{m.note}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-zinc-500">
+              ℹ️ Preview মোড: অর্ডার PENDING/UNPAID হিসেবে তৈরি হবে। আসল bKash/Nagad/Rocket/Stripe
+              gateway credential বসালে webhook দিয়ে পেমেন্ট confirm হবে — নেট গেলেও অর্ডার হারাবে না।
+            </p>
+          </div>
+          <div className="md:col-span-2 bg-[#111114] border border-[#27272A] rounded-2xl p-5 h-fit">
+            <h2 className="font-bold mb-3">Order Summary</h2>
+            {cart.map((i) => {
+              const x = product(i.id)!;
+              return (
+                <div key={i.id} className="flex justify-between text-sm py-1.5">
+                  <span>
+                    {x.emoji} {x.title} × {i.qty}
+                  </span>
+                  <span>{fmt(priceOf(x) * i.qty)}</span>
+                </div>
+              );
+            })}
+            <div className="flex justify-between text-sm py-1.5 text-zinc-400">
+              <span>ডেলিভারি ফি</span>
+              <span>{fmt(fee)}</span>
+            </div>
+            <div className="flex justify-between font-extrabold text-lg border-t border-zinc-800 mt-2 pt-3">
+              <span>সর্বমোট</span>
+              <span className="text-[#06B6D4]">{fmt(total)}</span>
+            </div>
+            <button
+              disabled={busy}
+              className="w-full mt-4 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3.5 font-bold disabled:opacity-50"
+            >
+              {busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন →"}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

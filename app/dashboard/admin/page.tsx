@@ -1,0 +1,178 @@
+"use client";
+import { apiFetch } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { PRODUCTS, fmt, Product } from "@/lib/data";
+import { toast } from "react-toastify";
+import { useStore } from "@/components/store";
+export default function Admin() {
+  const { orders, updateOrder } = useStore();
+  const [logs, setLogs] = useState<any[]>([]);
+  // Products: local copy so edit/delete works even when server is offline.
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState({ title: "", price: 0, stock: 0 });
+
+  const startEdit = (x: Product) => {
+    setEditing(x.id);
+    setDraft({ title: x.title, price: x.discountPrice ?? x.price, stock: x.stock });
+  };
+  const saveEdit = async (id: string) => {
+    setProducts((ps) =>
+      ps.map((x) => (x.id === id ? { ...x, title: draft.title, price: draft.price, discountPrice: undefined, stock: draft.stock } : x)),
+    );
+    setEditing(null);
+    try {
+      await apiFetch(`/api/products/${id}`, { method: "PUT", body: JSON.stringify(draft) });
+      toast.success("Product updated ✓ (server)");
+    } catch {
+      toast.success("Product updated ✓ (local preview)");
+    }
+  };
+  const deleteProduct = async (x: Product) => {
+    if (!confirm(`"${x.title}" delete করবেন?`)) return;
+    setProducts((ps) => ps.filter((p) => p.id !== x.id));
+    try {
+      await apiFetch(`/api/products/${x.id}`, { method: "DELETE" });
+      toast.success("Product deleted ✓ (server)");
+    } catch {
+      toast.success("Product deleted ✓ (local preview)");
+    }
+  };
+  useEffect(() => {
+    apiFetch("/api/orders")
+      .then((d) => setLogs(d.syncLogs || []))
+      .catch(() => {});
+  }, [orders.length]);
+  const revenue = orders
+    .filter((o) => o.paymentStatus === "PAID")
+    .reduce((s, o) => s + o.totalAmount, 0);
+  const low = products.filter((x) => x.stock < 20);
+  const warranties = orders.flatMap((o) => o.items.filter((i) => i.warrantyMonths > 0)).length;
+  const kpis = [
+    ["💰 মোট আয় (PAID)", fmt(revenue)],
+    ["📦 মোট অর্ডার", orders.length],
+    ["✅ Paid", orders.filter((o) => o.paymentStatus === "PAID").length],
+    ["⏳ Pending/Unpaid", orders.filter((o) => o.paymentStatus === "UNPAID").length],
+    ["⚠️ Low Stock", low.length],
+    ["🛡 Active Warranty", warranties],
+  ];
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-extrabold">Admin Command Center 🎛</h1>
+      <p className="text-zinc-500 text-sm mt-1">
+        Preview ডেটা (browser localStorage + seed)। MongoDB URI বসালে live ডেটা আসবে।
+      </p>
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mt-6">
+        {kpis.map(([label, v]) => (
+          <div
+            key={label as string}
+            className="bg-[#111114] border border-[#27272A] rounded-2xl p-4"
+          >
+            <p className="text-xs text-zinc-400">{label}</p>
+            <p className="text-2xl font-extrabold mt-1">{v}</p>
+          </div>
+        ))}
+      </div>
+      <h2 className="text-xl font-extrabold mt-10 mb-3">Orders</h2>
+      <div className="overflow-auto bg-[#111114] border border-[#27272A] rounded-2xl">
+        <table className="w-full text-sm min-w-[720px]">
+          <thead>
+            <tr className="text-left text-zinc-400 border-b border-zinc-800">
+              {["Order", "Customer", "Total", "Payment", "Status", "Action"].map((h) => (
+                <th key={h} className="p-3">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {orders.length === 0 && (
+              <tr>
+                <td colSpan={6} className="p-4 text-zinc-500">
+                  কোনো অর্ডার নেই — checkout করে দেখুন।
+                </td>
+              </tr>
+            )}
+            {orders.map((o) => (
+              <tr key={o.orderNumber} className="border-b border-zinc-900">
+                <td className="p-3 mono">{o.orderNumber}</td>
+                <td className="p-3">
+                  {o.customerName}
+                  <span className="block text-xs text-zinc-500">{o.customerPhone}</span>
+                </td>
+                <td className="p-3 font-bold">{fmt(o.totalAmount)}</td>
+                <td className="p-3">
+                  {o.paymentMethod} • {o.paymentStatus}
+                </td>
+                <td className="p-3">{o.orderStatus}</td>
+                <td className="p-3">
+                  <select
+                    value={o.orderStatus}
+                    onChange={(e) => updateOrder(o.orderNumber, { orderStatus: e.target.value })}
+                    className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5"
+                  >
+                    {["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-6 mt-10">
+        <div>
+          <h2 className="text-xl font-extrabold mb-3">Products ({products.length})</h2>
+          <div className="bg-[#111114] border border-[#27272A] rounded-2xl divide-y divide-zinc-900 max-h-96 overflow-auto">
+            {products.map((x) => (
+              <div key={x.id} className="p-3 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">{x.emoji}</span>
+                  <span className="flex-1">{x.title}</span>
+                  <span className="text-[#06B6D4] font-bold">{fmt(x.discountPrice ?? x.price)}</span>
+                  <span className={x.stock < 20 ? "text-[#F59E0B] font-bold" : "text-zinc-500"}>
+                    স্টক {x.stock}
+                  </span>
+                  <button onClick={() => startEdit(x)} className="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700" title="Edit">✏️ Edit</button>
+                  <button onClick={() => deleteProduct(x)} className="px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900" title="Delete">🗑 Delete</button>
+                </div>
+                {editing === x.id && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="flex-1 min-w-40 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Title" />
+                    <input type="number" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} className="w-28 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Price ৳" />
+                    <input type="number" value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Stock" />
+                    <button onClick={() => saveEdit(x.id)} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold">Save</button>
+                    <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-zinc-800">Cancel</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2 className="text-xl font-extrabold mb-3">
+            Automation Sync Log (n8n / Zapier / Airtable)
+          </h2>
+          <div className="bg-[#111114] border border-[#27272A] rounded-2xl divide-y divide-zinc-900 max-h-96 overflow-auto">
+            {logs.length === 0 && (
+              <p className="p-4 text-zinc-500 text-sm">
+                অর্ডার হলে এখানে sync log আসবে। Env না থাকলে SKIPPED দেখাবে।
+              </p>
+            )}
+            {logs.map((l) => (
+              <div key={l.id} className="p-3 text-sm flex gap-2">
+                <span className="font-bold">{l.target}</span>
+                <span className="text-zinc-400">{l.event}</span>
+                <span className="ml-auto text-xs">{l.status}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-zinc-500 mt-3">
+            ⚠️ Low stock: {low.map((x) => x.title).join(", ") || "নেই"}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
