@@ -349,13 +349,22 @@ export function CartDrawer() {
                 <span>Subtotal</span>
                 <span>{fmt(cartTotal)}</span>
               </div>
-              <Link
-                href="/checkout"
-                onClick={() => setCartOpen(false)}
-                className="block text-center mt-3 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3 font-bold"
-              >
-                Checkout →
-              </Link>
+              {cart.length === 0 ? (
+                <button
+                  disabled
+                  className="block w-full text-center mt-3 bg-zinc-800 text-zinc-500 rounded-xl py-3 font-bold cursor-not-allowed"
+                >
+                  কার্ট খালি — আগে পণ্য যোগ করুন
+                </button>
+              ) : (
+                <Link
+                  href="/checkout"
+                  onClick={() => setCartOpen(false)}
+                  className="block text-center mt-3 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3 font-bold"
+                >
+                  Checkout →
+                </Link>
+              )}
             </div>
           </motion.aside>
         </>

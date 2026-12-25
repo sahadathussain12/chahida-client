@@ -4,6 +4,8 @@ import { PRODUCTS, Product, Order, priceOf } from "@/lib/data";
 import { toast } from "react-toastify";
 type CartItem = { id: string; qty: number };
 type Ctx = {
+  /** false until cart/orders are loaded from localStorage (avoid empty flash) */
+  ready: boolean;
   cart: CartItem[];
   add: (id: string) => void;
   setQty: (id: string, q: number) => void;
@@ -29,18 +31,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     { id: "w", title: "চাহিদায় স্বাগতম 🎉", body: "প্রতিদিনের চাহিদা, এক ঠিকানায়।", read: false },
   ]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
-      setCart(JSON.parse(localStorage.getItem("chahida-cart") || "[]"));
+      // Drop stale cart items whose product no longer exists in the catalog.
+      const savedCart: CartItem[] = JSON.parse(localStorage.getItem("chahida-cart") || "[]");
+      setCart(savedCart.filter((i) => PRODUCTS.some((p) => p.id === i.id) && i.qty > 0));
       setOrders(JSON.parse(localStorage.getItem("chahida-orders") || "[]"));
     } catch {}
+    setReady(true);
   }, []);
+  // Never write before the load above, or the initial [] would wipe saved data.
   useEffect(() => {
-    localStorage.setItem("chahida-cart", JSON.stringify(cart));
-  }, [cart]);
+    if (ready) localStorage.setItem("chahida-cart", JSON.stringify(cart));
+  }, [cart, ready]);
   useEffect(() => {
-    localStorage.setItem("chahida-orders", JSON.stringify(orders));
-  }, [orders]);
+    if (ready) localStorage.setItem("chahida-orders", JSON.stringify(orders));
+  }, [orders, ready]);
   const product = (id: string) => PRODUCTS.find((x) => x.id === id);
   const add = (id: string) => {
     setCart((c) => {
@@ -58,6 +65,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const notify = (title: string, body: string) =>
     setNotifs((n) => [{ id: Math.random().toString(36).slice(2), title, body, read: false }, ...n]);
   const value: Ctx = {
+    ready,
     cart,
     add,
     setQty,

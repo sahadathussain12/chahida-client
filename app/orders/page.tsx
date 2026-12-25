@@ -11,7 +11,7 @@ const badge = (s: string) =>
       ? "bg-amber-950 text-[#F59E0B]"
       : "bg-zinc-800 text-zinc-300";
 export default function Orders() {
-  const { orders, updateOrder, notify } = useStore();
+  const { ready, orders, updateOrder, notify } = useStore();
   const payNow = async (orderNumber: string, method: string) => {
     // Preview: simulates the server webhook confirming payment (idempotent).
     try {
@@ -39,7 +39,8 @@ export default function Orders() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">My Orders 📦</h1>
-      {orders.length === 0 && (
+      {!ready && <p className="text-zinc-400 mt-6">অর্ডার লোড হচ্ছে…</p>}
+      {ready && orders.length === 0 && (
         <p className="text-zinc-400 mt-6">
           এখনো অর্ডার নেই।{" "}
           <Link href="/" className="text-[#06B6D4]">
@@ -94,6 +95,14 @@ export default function Orders() {
                 >
                   Pay Now 💳
                 </button>
+              )}
+              {o.paymentMethod === "COD" && o.paymentStatus !== "PAID" && (
+                <span className="ml-auto flex items-center gap-3">
+                  <span className="text-[#F59E0B] font-semibold">ডেলিভারিতে টাকা দিন 💵</span>
+                  <Link href="/dashboard/vault" className="text-[#10B981] font-semibold">
+                    মেমো ও ওয়ারেন্টি →
+                  </Link>
+                </span>
               )}
               {o.paymentStatus === "PAID" && (
                 <Link href="/dashboard/vault" className="ml-auto text-[#10B981] font-semibold">

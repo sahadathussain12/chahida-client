@@ -19,6 +19,13 @@ export async function apiFetch(path: string, init?: RequestInit) {
     },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `API ${res.status}`);
+  if (!res.ok) {
+    // Keep the HTTP status so callers can tell "server said no" (400/401/403,
+    // show the message) apart from "server offline" (fetch throws TypeError,
+    // safe to fall back to local preview data).
+    const err = new Error(data.error || `API ${res.status}`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }

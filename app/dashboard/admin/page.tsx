@@ -2,13 +2,42 @@
 import Image from "next/image";
 import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
-import { PRODUCTS, fmt, Product } from "@/lib/data";
+import { PRODUCTS, fmt, Product, Order } from "@/lib/data";
 import { toast } from "react-toastify";
 import { useStore } from "@/components/store";
 import { Coupon, DeliveryZone, SEED_COUPONS, SEED_ZONES } from "@/lib/commerce";
 export default function Admin() {
-  const { orders, updateOrder } = useStore();
+  const { orders: localOrders, updateOrder } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
+  // Server orders (admin login) merged over local preview orders, so an order
+  // placed on another browser/device also shows here.
+  const [serverOrders, setServerOrders] = useState<Order[]>([]);
+  const orders = [
+    ...serverOrders,
+    ...localOrders.filter((o) => !serverOrders.some((s) => s.orderNumber === o.orderNumber)),
+  ];
+  const changeStatus = async (o: Order, orderStatus: string) => {
+    // COD collected at delivery: DELIVERED also means the cash was paid.
+    const paymentStatus =
+      orderStatus === "DELIVERED" && o.paymentMethod === "COD" ? "PAID" : undefined;
+    updateOrder(o.orderNumber, { orderStatus, ...(paymentStatus ? { paymentStatus } : {}) });
+    setServerOrders((xs) =>
+      xs.map((x) =>
+        x.orderNumber === o.orderNumber
+          ? { ...x, orderStatus, ...(paymentStatus ? { paymentStatus } : {}) }
+          : x,
+      ),
+    );
+    try {
+      await apiFetch(`/api/orders/${o.orderNumber}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ orderStatus, ...(paymentStatus ? { paymentStatus } : {}) }),
+      });
+      toast.success(`${o.orderNumber} → ${orderStatus} ✓ (server)`);
+    } catch {
+      toast.success(`${o.orderNumber} → ${orderStatus} ✓ (local preview)`);
+    }
+  };
   // Products: local copy so edit/delete works even when server is offline.
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [editing, setEditing] = useState<string | null>(null);
@@ -109,9 +138,13 @@ export default function Admin() {
   };
   useEffect(() => {
     apiFetch("/api/orders")
-      .then((d) => setLogs(d.syncLogs || []))
+      .then((d) => {
+        setLogs(d.syncLogs || []);
+        if (Array.isArray(d.orders)) setServerOrders(d.orders);
+      })
       .catch(() => {});
-  }, [orders.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localOrders.length]);
   const revenue = orders
     .filter((o) => o.paymentStatus === "PAID")
     .reduce((s, o) => s + o.totalAmount, 0);
@@ -177,7 +210,7 @@ export default function Admin() {
                 <td className="p-3">
                   <select
                     value={o.orderStatus}
-                    onChange={(e) => updateOrder(o.orderNumber, { orderStatus: e.target.value })}
+                    onChange={(e) => changeStatus(o, e.target.value)}
                     className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5"
                   >
                     {["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (

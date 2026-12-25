@@ -3,8 +3,13 @@ import Link from "next/link";
 import { fmt } from "@/lib/data";
 import { useStore } from "@/components/store";
 export default function Vault() {
-  const { orders } = useStore();
-  const paid = orders.filter((o) => o.paymentStatus === "PAID");
+  const { ready, orders } = useStore();
+  // Memo + warranty for PAID orders and Cash-on-Delivery orders (COD is
+  // collected at delivery, so it may never flip to PAID in the preview —
+  // the customer still needs the memo and warranty countdown).
+  const paid = orders.filter(
+    (o) => o.paymentStatus === "PAID" || o.paymentMethod === "COD",
+  );
   const warranties = paid.flatMap((o) =>
     o.items
       .filter((i) => i.warrantyMonths > 0)
@@ -23,9 +28,10 @@ export default function Vault() {
         ডিজিটাল মেমো আর ওয়ারেন্টির মেয়াদ — কাগজ হারালেও এখানে থাকবে। মেয়াদ শেষের ৭ দিন আগে n8n
         reminder পাঠাবে।
       </p>
-      {paid.length === 0 && (
+      {!ready && <p className="text-zinc-400 mt-8">লোড হচ্ছে…</p>}
+      {ready && paid.length === 0 && (
         <p className="text-zinc-400 mt-8">
-          PAID অর্ডার হলে এখানে মেমো তৈরি হবে।{" "}
+          PAID বা Cash on Delivery অর্ডার হলে এখানে মেমো তৈরি হবে।{" "}
           <Link href="/orders" className="text-[#06B6D4]">
             My Orders →
           </Link>
@@ -77,7 +83,10 @@ export default function Vault() {
             </p>
             <p className="flex justify-between font-extrabold border-t border-zinc-800 pt-2">
               <span>সর্বমোট ({o.paymentMethod})</span>
-              <span className="text-[#10B981]">{fmt(o.totalAmount)} PAID ✓</span>
+              <span className="text-[#10B981]">
+                {fmt(o.totalAmount)}{" "}
+                {o.paymentStatus === "PAID" ? "PAID ✓" : "ডেলিভারিতে পরিশোধ 💵"}
+              </span>
             </p>
           </div>
         </div>

@@ -23,7 +23,7 @@ const METHODS = [
   { id: "COD", name: "Cash on Delivery", emoji: "💵", note: "পণ্য হাতে পেয়ে টাকা" },
 ];
 export default function Checkout() {
-  const { cart, cartTotal, product, saveOrder, clearCart, notify } = useStore();
+  const { ready, cart, cartTotal, product, saveOrder, clearCart, notify } = useStore();
   const router = useRouter();
   const [form, setForm] = useState({
     name: "",
@@ -69,21 +69,26 @@ export default function Checkout() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cart.length) return toast.error("কার্ট খালি");
+    // Same BD mobile rule the server uses — catch it here with a clear message
+    // instead of silently saving an order the server rejected.
+    if (!/^01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, "").replace(/^\+?880/, "0")))
+      return toast.error("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
     setBusy(true);
     const order: Order = {
       orderNumber: "CHD-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
       customerName: form.name,
       customerPhone: form.phone,
       customerEmail: form.email,
-      items: cart.map((i) => {
-        const x = product(i.id)!;
-        return {
+      items: cart.flatMap((i) => {
+        const x = product(i.id);
+        if (!x) return []; // stale cart item, skip instead of crashing
+        return [{
           id: x.id,
           title: x.title,
           qty: i.qty,
           price: priceOf(x),
           warrantyMonths: x.warrantyMonths,
-        };
+        }];
       }),
       totalAmount: total,
       shippingFee: fee,
@@ -103,7 +108,14 @@ export default function Checkout() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(order),
       });
-    } catch {}
+    } catch (err) {
+      // Server reachable but rejected the order (validation): stop and show
+      // why. Only a network failure (server offline) falls back to local save.
+      if ((err as { status?: number })?.status) {
+        setBusy(false);
+        return toast.error(err instanceof Error ? err.message : "অর্ডার হয়নি, আবার চেষ্টা করুন");
+      }
+    }
     saveOrder(order);
     clearCart();
     notify("অর্ডার তৈরি হয়েছে ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
@@ -119,7 +131,9 @@ export default function Checkout() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Checkout</h1>
-      {cart.length === 0 ? (
+      {!ready ? (
+        <p className="text-zinc-400 mt-6">কার্ট লোড হচ্ছে…</p>
+      ) : cart.length === 0 ? (
         <p className="text-zinc-400 mt-6">
           কার্ট খালি।{" "}
           <Link href="/" className="text-[#06B6D4]">
@@ -196,7 +210,8 @@ export default function Checkout() {
           <div className="md:col-span-2 bg-[#111114] border border-[#27272A] rounded-2xl p-5 h-fit">
             <h2 className="font-bold mb-3">Order Summary</h2>
             {cart.map((i) => {
-              const x = product(i.id)!;
+              const x = product(i.id);
+              if (!x) return null;
               return (
                 <div key={i.id} className="flex justify-between text-sm py-1.5">
                   <span>
