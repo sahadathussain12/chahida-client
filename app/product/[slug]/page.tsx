@@ -3,7 +3,7 @@ import { use, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { PRODUCTS, fmt, priceOf } from "@/lib/data";
+import { fmt, priceOf } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { useAuth } from "@/components/auth-provider";
@@ -11,7 +11,7 @@ import { PageSpinner } from "@/components/spinner";
 import { ProductReviews } from "@/components/product-reviews";
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { add, setCartOpen } = useStore();
+  const { add, setCartOpen, catalog, catalogReady } = useStore();
   const { user, ready } = useAuth();
   const router = useRouter();
   // Product details are login-only: send guests to /login and bring them
@@ -22,7 +22,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   }, [ready, user, slug, router]);
   if (!ready || !user)
     return <PageSpinner label="Verifying login…" />;
-  const x = PRODUCTS.find((p) => p.slug === slug);
+  // DB catalog (seller products included); static list only when offline.
+  if (!catalogReady)
+    return <PageSpinner label="Loading product…" />;
+  const x = catalog.find((p) => p.slug === slug) ?? catalog.find((p) => p.id === slug);
   if (!x)
     return (
       <p className="text-center py-20 text-zinc-400">
@@ -32,12 +35,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         </Link>
       </p>
     );
-  const related = PRODUCTS.filter((p) => p.category === x.category && p.id !== x.id);
+  const related = catalog.filter((p) => p.category === x.category && p.id !== x.id);
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="grid md:grid-cols-2 gap-8">
         <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-[#E4E4E7] shadow-2xl shadow-violet-200/60">
-          <Image src={x.image} alt={x.title} fill priority sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
+          {x.image ? (
+            <Image src={x.image} alt={x.title} fill priority sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
+          ) : (
+            <div className="grid h-full w-full place-items-center bg-violet-50 text-7xl" aria-label={x.title}>{x.emoji}</div>
+          )}
           {x.discountPrice && (
             <span className="absolute left-4 top-4 bg-[#EF4444] text-white text-sm font-extrabold rounded-full px-3 py-1">
               -{Math.round((1 - x.discountPrice / x.price) * 100)}% off
@@ -47,6 +54,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         <div>
           <h1 className="text-3xl font-extrabold">{x.title}</h1>
           <p className="text-zinc-400 mt-1">{x.bn}</p>
+          <p className="text-xs text-zinc-500 mt-1">Sold by <span className="font-semibold text-zinc-700">{x.sellerName}</span></p>
           <p className="mt-3 text-sm">
             <span className="text-amber-400">★ {x.rating}</span>{" "}
             <span className="text-zinc-500">• Stock: {x.stock}</span>

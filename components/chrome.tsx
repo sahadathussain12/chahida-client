@@ -289,7 +289,7 @@ export function Nav() {
   );
 }
 export function CartDrawer() {
-  const { ready, cart, cartOpen, setCartOpen, setQty, cartTotal, product } = useStore();
+  const { ready, cart, cartOpen, setCartOpen, setQty, cartTotal, product, catalogReady } = useStore();
   return (
     <AnimatePresence>
       {cartOpen && (
@@ -314,8 +314,8 @@ export function CartDrawer() {
               </button>
             </div>
             <div className="flex-1 overflow-auto mt-4 space-y-3">
-              {!ready && <Spinner label="Loading cart…" />}
-              {ready && cart.length === 0 && (
+              {(!ready || !catalogReady) && <Spinner label="Loading cart…" />}
+              {ready && catalogReady && cart.length === 0 && (
                 <p className="text-zinc-400 text-sm">Your cart is empty. Add products you like.</p>
               )}
               {cart.map((i) => {
@@ -326,7 +326,11 @@ export function CartDrawer() {
                     key={i.id}
                     className="flex gap-3 bg-white/80 border border-zinc-200 rounded-xl p-3"
                   >
-                    <Image src={x.image} alt={x.title} width={56} height={56} className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                    {x.image ? (
+                      <Image src={x.image} alt={x.title} width={56} height={56} className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <span className="grid w-14 h-14 shrink-0 place-items-center rounded-lg bg-violet-50 text-2xl" aria-label={x.title}>{x.emoji}</span>
+                    )}
                     <div className="flex-1">
                       <p className="text-sm font-semibold">{x.title}</p>
                       <p className="text-[#D97706] font-bold">{fmt(priceOf(x))}</p>

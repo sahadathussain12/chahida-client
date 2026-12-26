@@ -1,6 +1,7 @@
 // Coupons + delivery zones (client mirror of chahida-server src/data/commerce.ts).
-// Checkout/admin fetch from the server first and fall back to these seeds
-// when the server is offline, so the preview always works.
+// Seeds are display fallbacks only (admin list, zone picker). A coupon can
+// be APPLIED only by server validation (POST /api/coupons/validate) — there
+// is deliberately no local coupon validator on the client.
 
 export type CouponType = "PERCENT" | "FLAT" | "FREE_DELIVERY";
 
@@ -46,36 +47,6 @@ export const SEED_ZONES: DeliveryZone[] = [
   { id: "sylhet-moulvibazar", name: "Sylhet / Moulvibazar", charge: 80, freeAbove: 2500 },
   { id: "other", name: "Other districts", charge: 120, freeAbove: 3000 },
 ];
-
-export interface CouponResult {
-  valid: boolean;
-  error?: string;
-  coupon?: Coupon;
-  discount?: number;
-  freeDelivery?: boolean;
-}
-
-// Local validation (same rules as server) for offline preview.
-export function validateCouponLocal(
-  coupons: Coupon[],
-  code: string,
-  subtotal: number,
-): CouponResult {
-  const coupon = coupons.find((c) => c.code === code.trim().toUpperCase());
-  if (!coupon) return { valid: false, error: "Coupon not found" };
-  if (!coupon.active) return { valid: false, error: "Coupon is not active" };
-  if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now())
-    return { valid: false, error: "Coupon has expired" };
-  if (subtotal < coupon.minOrder)
-    return { valid: false, error: `Minimum order ৳${coupon.minOrder} required for this coupon` };
-  const discount =
-    coupon.type === "PERCENT"
-      ? Math.round((subtotal * coupon.value) / 100)
-      : coupon.type === "FLAT"
-        ? Math.min(coupon.value, subtotal)
-        : 0;
-  return { valid: true, coupon, discount, freeDelivery: coupon.type === "FREE_DELIVERY" };
-}
 
 // Delivery charge: free at/above freeAbove, or with a FREE_DELIVERY coupon.
 export function deliveryCharge(

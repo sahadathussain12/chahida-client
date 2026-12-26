@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { agentReply, ChatTurn, QUICK_CHIPS } from "@/lib/agent";
 import { API_URL } from "@/lib/api";
-import { PRODUCTS, fmt, priceOf } from "@/lib/data";
+import { fmt, priceOf, Order } from "@/lib/data";
+import { fetchMyOrders, mergeOrders } from "@/lib/orders";
 import { useStore } from "./store";
 import { ButtonSpinner } from "./spinner";
 import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX, FiZap, FiCheck } from "react-icons/fi";
@@ -130,8 +131,16 @@ async function speakText(text: string, onEnd?: () => void): Promise<boolean> {
 }
 
 export function AgentChat({ full = false }: { full?: boolean }) {
-  const { orders, add } = useStore();
+  const { orders: localOrders, add, catalog, product } = useStore();
   const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
+  const [accountOrders, setAccountOrders] = useState<Order[]>([]);
+  const orders = mergeOrders(accountOrders, localOrders);
+  useEffect(() => {
+    if (!localStorage.getItem("chahida-token")) return;
+    fetchMyOrders(1, 50)
+      .then((d) => setAccountOrders(d.orders))
+      .catch(() => {}); // offline/expired token: local orders still work
+  }, []);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
@@ -204,7 +213,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       if (res.ok) reply = await res.json();
     } catch { reply = null; }
     if (reply?.text && !/[\u0980-\u09ff]/.test(reply.text)) reply = null; // bot always speaks Bangla
-    if (!reply?.text) reply = agentReply(text, orders, history);
+    if (!reply?.text) reply = agentReply(text, orders, history, catalog);
     return reply;
   };
   const historyOf = (list: Msg[]): ChatTurn[] =>
@@ -449,11 +458,15 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
               {m.products && (
                 <div className="mt-2 flex gap-2 overflow-x-auto pb-1 text-left">
                   {m.products.map((id) => {
-                    const x = PRODUCTS.find((p) => p.id === id);
+                    const x = product(id); // DB catalog (seller products included)
                     if (!x) return null;
                     return (
                       <div key={id} className="min-w-[158px] rounded-2xl bg-white p-3 shadow-sm ring-1 ring-violet-100">
-                        <Image src={x.image} alt={x.title} width={160} height={96} className="h-20 w-full rounded-xl object-cover" />
+                        {x.image ? (
+                          <Image src={x.image} alt={x.title} width={160} height={96} className="h-20 w-full rounded-xl object-cover" />
+                        ) : (
+                          <div className="grid h-20 w-full place-items-center rounded-xl bg-violet-50 text-3xl" aria-label={x.title}>{x.emoji}</div>
+                        )}
                         <p className="mt-2 line-clamp-2 text-xs font-bold text-zinc-800">{x.title}</p>
                         <p className="mt-0.5 text-sm font-extrabold text-amber-600">{fmt(priceOf(x))}</p>
                         <div className="mt-2 flex gap-1.5">

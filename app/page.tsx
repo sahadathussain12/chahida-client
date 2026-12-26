@@ -1,36 +1,44 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { PRODUCTS, CATEGORIES, priceOf } from "@/lib/data";
-import { ProductCard } from "@/components/product-card";
+import { priceOf } from "@/lib/data";
+import { ProductCard, ProductCardSkeleton } from "@/components/product-card";
+import { useStore } from "@/components/store";
 import { AnimatedHero } from "@/components/animated-hero";
 import { WhyChahida } from "@/components/why-chahida";
 export default function Home() {
+  // DB catalog (seller products included); static list only when offline.
+  const { catalog, categories, catalogReady, catalogSource } = useStore();
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("popular");
-  const [maxPrice, setMaxPrice] = useState(3000);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null); // null = no cap
   const [warrantyOnly, setWarrantyOnly] = useState(false);
   const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [discountOnly, setDiscountOnly] = useState(false);
-  const clearFilters = () => { setCat("all"); setQ(""); setSort("popular"); setMaxPrice(3000); setWarrantyOnly(false); setMinRating(0); setInStockOnly(false); setDiscountOnly(false); };
+  const clearFilters = () => { setCat("all"); setQ(""); setSort("popular"); setMaxPrice(null); setWarrantyOnly(false); setMinRating(0); setInStockOnly(false); setDiscountOnly(false); };
+  const priceCeiling = useMemo(
+    () => Math.max(3000, ...catalog.map((x) => Math.ceil(priceOf(x) / 100) * 100)),
+    [catalog],
+  );
+  const effectiveMax = maxPrice ?? priceCeiling;
   const list = useMemo(() => {
-    let l = PRODUCTS.filter(
+    let l = catalog.filter(
       (x) =>
         (cat === "all" || x.category === cat) &&
-        priceOf(x) <= maxPrice &&
+        priceOf(x) <= effectiveMax &&
         (!warrantyOnly || x.warrantyMonths > 0) &&
         x.rating >= minRating &&
         (!inStockOnly || x.stock > 0) &&
         (!discountOnly || !!x.discountPrice) &&
-        (!q || (x.title + " " + x.bn + " " + x.desc + " " + x.category + " " + x.tags.join(" ")).toLowerCase().includes(q.trim().toLowerCase())),
+        (!q || (x.title + " " + x.bn + " " + x.desc + " " + x.category + " " + x.sellerName + " " + x.tags.join(" ")).toLowerCase().includes(q.trim().toLowerCase())),
     );
     if (sort === "low") l = [...l].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "high") l = [...l].sort((a, b) => priceOf(b) - priceOf(a));
     if (sort === "rating") l = [...l].sort((a, b) => b.rating - a.rating);
     return l;
-  }, [cat, q, sort, maxPrice, warrantyOnly, minRating, inStockOnly, discountOnly]);
+  }, [catalog, cat, q, sort, effectiveMax, warrantyOnly, minRating, inStockOnly, discountOnly]);
   return (
     <div className="max-w-7xl mx-auto px-4">
       <AnimatedHero q={q} setQ={setQ} />
@@ -42,7 +50,7 @@ export default function Home() {
           <span className="text-2xl block">✨</span>
           <span className="text-[11px] font-semibold">All</span>
         </button>
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <button
             key={c.id}
             onClick={() => setCat(c.id)}
@@ -55,17 +63,17 @@ export default function Home() {
       </section>
       <section className="flex flex-wrap items-center gap-3 mt-8 text-sm">
         <h2 className="text-xl font-extrabold mr-auto">
-          {cat === "all" ? "All Products" : CATEGORIES.find((c) => c.id === cat)?.name}{" "}
+          {cat === "all" ? "All Products" : categories.find((c) => c.id === cat)?.name}{" "}
           <span className="text-zinc-500 text-sm font-normal">({list.length} items)</span>
         </h2>
         <label className="text-zinc-400">
-          Max price ৳{maxPrice}
+          Max price ৳{effectiveMax}
           <input
             type="range"
             min={300}
-            max={3000}
+            max={priceCeiling}
             step={100}
-            value={maxPrice}
+            value={effectiveMax}
             onChange={(e) => setMaxPrice(+e.target.value)}
             className="ml-2 accent-[#7C3AED]"
           />
@@ -102,9 +110,22 @@ export default function Home() {
           <option value="rating">Rating</option>
         </select>
       </section>
-      {list.length === 0 ? (
+      {catalogReady && catalogSource === "offline" && (
+        <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+          ⚠️ Server unreachable — showing the offline catalog. Prices/stock may differ, and ordering needs the server.
+        </p>
+      )}
+      {!catalogReady ? (
+        <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 mt-5" aria-label="Loading products">
+          {Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+        </section>
+      ) : list.length === 0 ? (
         <p className="text-center text-zinc-400 py-16">
-          No products matched. <button onClick={clearFilters} className="font-bold text-violet-700 underline">Clear the filters</button> and try again, or ask the AI assistant 🤖
+          {catalog.length === 0 ? (
+            "No products yet. Please check back soon, or ask the AI assistant 🤖"
+          ) : (
+            <>No products matched. <button onClick={clearFilters} className="font-bold text-violet-700 underline">Clear the filters</button> and try again, or ask the AI assistant 🤖</>
+          )}
         </p>
       ) : (
         <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 mt-5">

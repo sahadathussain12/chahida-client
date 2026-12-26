@@ -1,18 +1,21 @@
 "use client";
 import Link from "next/link";
-import { PRODUCTS } from "@/lib/data";
 import { useStore } from "@/components/store";
 import { ProductCard } from "@/components/product-card";
 import { Spinner } from "@/components/spinner";
 
 // ❤️ Wishlist — heart diye save kora product, browser-e thake (localStorage).
 export default function Wishlist() {
-  const { ready, wishlist } = useStore();
-  const items = PRODUCTS.filter((x) => wishlist.includes(x.id));
+  const { ready, wishlist, catalogReady, product } = useStore();
+  // Resolve from the DB catalog (seller products included).
+  const items = wishlist.flatMap((id) => {
+    const x = product(id);
+    return x ? [x] : [];
+  });
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Wishlist ❤️ <span className="text-base font-normal text-zinc-500">({items.length} items)</span></h1>
-      {!ready ? (
+      {!ready || !catalogReady ? (
         <div className="mt-10"><Spinner size="lg" label="Loading wishlist…" /></div>
       ) : items.length === 0 ? (
         <div className="mt-10 rounded-3xl bg-white px-6 py-14 text-center ring-1 ring-violet-100">

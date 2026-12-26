@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
-import { PRODUCTS, fmt, Product, Order } from "@/lib/data";
+import { fmt, Product, Order } from "@/lib/data";
 import { toast } from "react-toastify";
 import { useStore } from "@/components/store";
 import { Coupon, DeliveryZone, SEED_COUPONS, SEED_ZONES } from "@/lib/commerce";
@@ -19,7 +19,7 @@ export default function Admin() {
     if (!user) router.replace("/login?next=/dashboard/admin");
     else if (!isAdmin) { toast.error("This page is for Admins only"); router.replace("/"); }
   }, [ready, user, isAdmin, router]);
-  const { orders: localOrders, updateOrder } = useStore();
+  const { orders: localOrders, updateOrder, catalog, catalogReady, refreshCatalog } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -57,8 +57,15 @@ export default function Admin() {
       setBusy(null);
     }
   };
-  // Products: local copy so edit/delete works even when server is offline.
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  // Products: DB catalog from the store (seller products included; static
+  // list only when offline). Local copy so edit/delete reflects instantly.
+  const [products, setProducts] = useState<Product[]>([]);
+  useEffect(() => {
+    if (catalogReady) setProducts(catalog);
+    // Sync once when the catalog first loads; later refreshes are applied
+    // by the edit/delete handlers below so local edits are not clobbered.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogReady]);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState({ title: "", price: 0, stock: 0 });
 
@@ -73,6 +80,7 @@ export default function Admin() {
     );
     try {
       await apiFetch(`/api/products/${id}`, { method: "PUT", body: JSON.stringify(draft) });
+      refreshCatalog();
       toast.success("Product updated ✓ (server)");
     } catch {
       toast.success("Product updated ✓ (local preview)");
@@ -87,6 +95,7 @@ export default function Admin() {
     setProducts((ps) => ps.filter((p) => p.id !== x.id));
     try {
       await apiFetch(`/api/products/${x.id}`, { method: "DELETE" });
+      refreshCatalog();
       toast.success("Product deleted ✓ (server)");
     } catch {
       toast.success("Product deleted ✓ (local preview)");

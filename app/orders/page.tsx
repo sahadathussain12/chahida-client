@@ -1,10 +1,12 @@
 "use client";
 import { apiFetch } from "@/lib/api";
 import Link from "next/link";
-import { fmt } from "@/lib/data";
+import { fmt, Order } from "@/lib/data";
+import { fetchMyOrders, mergeOrders } from "@/lib/orders";
 import { useStore } from "@/components/store";
+import { useAuth } from "@/components/auth-provider";
 import { toast } from "react-toastify";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Spinner, ButtonSpinner } from "@/components/spinner";
 const badge = (s: string) =>
   s === "PAID" || s === "DELIVERED"
@@ -49,7 +51,47 @@ export default function Orders() {
       toast.error("This order number was not found");
     } finally { setTracking(false); }
   };
-  const { ready, orders, updateOrder, notify } = useStore();
+  const { ready, orders: localOrders } = useStore();
+  const { user, ready: authReady } = useAuth();
+  // Logged in: account orders from GET /api/orders/mine (any device),
+  // merged over orders saved on this device. Guest: local orders only.
+  // Server orders are kept in page state only — never written to
+  // localStorage, so they don't leak to the next user of this browser.
+  const [serverOrders, setServerOrders] = useState<Order[]>([]);
+  const [serverTotal, setServerTotal] = useState(0);
+  const [serverPage, setServerPage] = useState(1);
+  const [serverLoading, setServerLoading] = useState(false);
+  const [serverError, setServerError] = useState(false);
+  useEffect(() => {
+    if (!authReady || !user) return;
+    let cancelled = false;
+    setServerLoading(true);
+    setServerError(false);
+    fetchMyOrders(1, 50)
+      .then((d) => {
+        if (cancelled) return;
+        setServerOrders(d.orders);
+        setServerTotal(d.total);
+        setServerPage(d.page);
+      })
+      .catch(() => { if (!cancelled) setServerError(true); })
+      .finally(() => { if (!cancelled) setServerLoading(false); });
+    return () => { cancelled = true; };
+  }, [authReady, user]);
+  const loadMore = async () => {
+    setServerLoading(true);
+    try {
+      const d = await fetchMyOrders(serverPage + 1, 50);
+      setServerOrders((xs) => mergeOrders(d.orders, xs));
+      setServerTotal(d.total);
+      setServerPage(d.page);
+    } catch {
+      toast.error("Couldn't load more orders — check your connection");
+    } finally {
+      setServerLoading(false);
+    }
+  };
+  const orders = user ? mergeOrders(serverOrders, localOrders) : localOrders;
   const [paying, setPaying] = useState<string | null>(null);
   const payNow = async (orderNumber: string, method: string) => {
     setPaying(orderNumber);
@@ -97,8 +139,16 @@ export default function Orders() {
           </div>
         )}
       </form>
+      {user && serverLoading && serverOrders.length === 0 && (
+        <div className="mt-6"><Spinner label="Loading your account orders…" /></div>
+      )}
+      {user && serverError && (
+        <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+          ⚠️ Couldn't load your account orders (server unreachable or session expired) — showing orders saved on this device.
+        </p>
+      )}
       {!ready && <div className="mt-10"><Spinner size="lg" label="Loading orders…" /></div>}
-      {ready && orders.length === 0 && (
+      {ready && orders.length === 0 && !serverLoading && (
         <p className="text-zinc-400 mt-6">
           No orders yet.{" "}
           <Link href="/" className="text-[#D97706]">
@@ -173,6 +223,15 @@ export default function Orders() {
           </div>
         ))}
       </div>
+      {user && serverOrders.length < serverTotal && (
+        <button
+          onClick={loadMore}
+          disabled={serverLoading}
+          className="mt-6 w-full rounded-xl bg-white py-3 font-bold text-violet-700 ring-1 ring-violet-200 transition hover:bg-violet-50 disabled:opacity-60"
+        >
+          {serverLoading ? "Loading…" : `Load more orders (${serverOrders.length} of ${serverTotal})`}
+        </button>
+      )}
     </div>
   );
 }

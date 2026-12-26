@@ -20,13 +20,17 @@ export function ProductCard({ x }: { x: Product }) {
     >
       <Link href={`/product/${x.slug}`}>
         <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-white">
-          <Image
-            src={x.image}
-            alt={x.title}
-            fill
-            sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          {x.image ? (
+            <Image
+              src={x.image}
+              alt={x.title}
+              fill
+              sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <div className="grid h-full w-full place-items-center bg-violet-50 text-5xl" aria-label={x.title}>{x.emoji}</div>
+          )}
           {off > 0 && (
             <span className="absolute left-2 top-2 bg-[#EF4444] text-white text-[11px] font-extrabold rounded-full px-2 py-0.5">
               -{off}%
@@ -52,6 +56,9 @@ export function ProductCard({ x }: { x: Product }) {
         </div>
         <p className="mt-3 font-semibold text-sm leading-snug line-clamp-2">{x.title}</p>
         <p className="text-xs text-zinc-400">{x.bn}</p>
+        {x.sellerId !== "chahida-official" && (
+          <p className="text-[11px] text-zinc-500">Sold by {x.sellerName}</p>
+        )}
       </Link>
       <div className="flex items-center gap-2 mt-1 text-xs">
         <span className="text-amber-400">★ {x.rating}</span>

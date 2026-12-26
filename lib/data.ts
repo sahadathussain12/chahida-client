@@ -84,6 +84,9 @@ const p = (
   sellerId: "chahida-official",
   sellerName: "Chahida Official",
 });
+// OFFLINE FALLBACK ONLY. The live catalog comes from the server DB
+// (GET /api/products, seller products included) via lib/catalog.ts;
+// this static list is used only when the server cannot be reached.
 export const PRODUCTS: Product[] = [
   p(
     "earbuds-pro",

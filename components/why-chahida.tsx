@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiCpu, FiShield, FiTruck, FiCreditCard, FiArrowRight } from "react-icons/fi";
-import { PRODUCTS, CATEGORIES } from "@/lib/data";
+import { useStore } from "./store";
 
 // "Why Chahida" — the four things that make this shop different, shown with
 // real catalog numbers (no invented stats or testimonials).
@@ -45,18 +45,18 @@ const FEATURES = [
   },
 ];
 
-const STATS = [
-  { value: `${CATEGORIES.length}`, label: "Categories", bn: "সব ধরনের পণ্য" },
-  { value: `${PRODUCTS.length}+`, label: "Products", bn: "প্রতিদিনের প্রয়োজন" },
-  {
-    value: `${PRODUCTS.filter((p) => p.warrantyMonths > 0).length}`,
-    label: "Warranty products",
-    bn: "vault-এ memo সহ",
-  },
-  { value: "24/7", label: "AI Assistant", bn: "বাংলায় সাহায্য" },
-];
-
 export function WhyChahida() {
+  const { catalog, categories } = useStore();
+  const stats = [
+    { value: `${categories.length}`, label: "Categories", bn: "সব ধরনের পণ্য" },
+    { value: `${catalog.length}+`, label: "Products", bn: "প্রতিদিনের প্রয়োজন" },
+    {
+      value: `${catalog.filter((p) => p.warrantyMonths > 0).length}`,
+      label: "Warranty products",
+      bn: "vault-এ memo সহ",
+    },
+    { value: "24/7", label: "AI Assistant", bn: "বাংলায় সাহায্য" },
+  ];
   return (
     <section className="mt-14 mb-4" aria-label="Why Chahida">
       <motion.div
@@ -116,7 +116,7 @@ export function WhyChahida() {
         transition={{ duration: 0.5 }}
         className="mt-3.5 grid grid-cols-2 gap-3.5 rounded-3xl bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#06B6D4] p-6 text-white md:grid-cols-4"
       >
-        {STATS.map((s, i) => (
+        {stats.map((s, i) => (
           <motion.div
             key={s.label}
             initial={{ opacity: 0, y: 16 }}

@@ -8,6 +8,7 @@ import { useAuth } from "@/components/auth-provider";
 import { apiFetch } from "@/lib/api";
 import { CATEGORIES, Product, fmt } from "@/lib/data";
 import { PageSpinner, Spinner, ButtonSpinner } from "@/components/spinner";
+import { useStore } from "@/components/store";
 
 type SellerStats = {
   productCount: number;
@@ -43,6 +44,7 @@ const emptyForm = {
 
 export default function SellerDashboard() {
   const { user, ready } = useAuth();
+  const { refreshCatalog } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [stats, setStats] = useState<SellerStats>(emptyStats);
   const [form, setForm] = useState(emptyForm);
@@ -88,6 +90,7 @@ export default function SellerDashboard() {
         }),
       });
       setProducts((current) => [data.product, ...current]);
+      refreshCatalog(); // new product appears on the storefront right away
       setForm(emptyForm);
       toast.success("Product added ✓");
       load();
@@ -128,6 +131,7 @@ export default function SellerDashboard() {
         current.map((item) => (item.id === product.id ? data.product : item)),
       );
       setEditingId(null);
+      refreshCatalog();
       toast.success("Product updated ✓");
       load();
     } catch (error) {
@@ -143,6 +147,7 @@ export default function SellerDashboard() {
     try {
       await apiFetch(`/api/products/${product.id}`, { method: "DELETE" });
       setProducts((current) => current.filter((item) => item.id !== product.id));
+      refreshCatalog();
       toast.success("Product deleted ✓");
       load();
     } catch (error) {
