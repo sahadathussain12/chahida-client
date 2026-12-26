@@ -82,21 +82,19 @@ export default function Checkout() {
     if (!/^01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, "").replace(/^\+?880/, "0")))
       return toast.error("Enter a valid mobile number (01XXXXXXXXX)");
     setBusy(true);
-    const order: Order = {
-      orderNumber: "CHD-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+    // S2/S6: send only product IDs + quantities, coupon code and zone ID.
+    // The server computes prices/discount/fee/total and generates the
+    // order number; the order it returns is the one we keep.
+    const idempotencyKey = crypto.randomUUID();
+    let order: Order = {
+      orderNumber: "CHD-LOCAL-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
       customerName: form.name,
       customerPhone: form.phone,
       customerEmail: form.email,
       items: cart.flatMap((i) => {
         const x = product(i.id);
-        if (!x) return []; // stale cart item, skip instead of crashing
-        return [{
-          id: x.id,
-          title: x.title,
-          qty: i.qty,
-          price: priceOf(x),
-          warrantyMonths: x.warrantyMonths,
-        }];
+        if (!x) return [];
+        return [{ id: x.id, title: x.title, qty: i.qty, price: priceOf(x), warrantyMonths: x.warrantyMonths }];
       }),
       totalAmount: total,
       shippingFee: fee,
@@ -105,17 +103,27 @@ export default function Checkout() {
       zone: form.zone,
       deliveryAddress: form.address,
       paymentMethod: form.method,
-      paymentStatus: form.method === "COD" ? "UNPAID" : "UNPAID",
+      paymentStatus: "UNPAID",
       orderStatus: "PENDING",
-      idempotencyKey: crypto.randomUUID(),
+      idempotencyKey,
       createdAt: new Date().toISOString(),
     };
     try {
-      await apiFetch("/api/orders", {
+      const d = await apiFetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(order),
+        body: JSON.stringify({
+          customerName: form.name,
+          customerPhone: form.phone,
+          customerEmail: form.email || undefined,
+          deliveryAddress: form.address,
+          items: cart.map((i) => ({ id: i.id, qty: i.qty })),
+          couponCode: applied?.code,
+          zone: form.zone,
+          paymentMethod: form.method,
+          idempotencyKey,
+        }),
       });
+      if (d.order) order = d.order as Order;
     } catch (err) {
       // Server reachable but rejected the order (validation): stop and show
       // why. Only a network failure (server offline) falls back to local save.
@@ -126,7 +134,7 @@ export default function Checkout() {
     }
     saveOrder(order);
     clearCart();
-    notify("Order placed ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
+    notify("Order placed ✅", `${order.orderNumber} • ${fmt(order.totalAmount)} • ${form.method}`);
     // Card payment: go to Stripe's hosted checkout page (test card 4242…).
     if (form.method === "STRIPE") {
       try {
@@ -153,7 +161,7 @@ export default function Checkout() {
     toast.success(
       form.method === "COD"
         ? "Order complete! Pay on delivery 💵"
-        : "Order created (PENDING/UNPAID) — use Pay Now from My Orders",
+        : "Order created (PENDING/UNPAID) — payment confirmation is pending",
     );
     router.push("/orders");
   };
@@ -234,7 +242,7 @@ export default function Checkout() {
               ))}
             </div>
             <p className="text-xs text-zinc-500">
-              ℹ️ Preview mode: your order will be created as PENDING/UNPAID. Once real bKash/Nagad/Rocket/Stripe
+              ℹ️ Your order will be created as PENDING/UNPAID. Once real bKash/Nagad/Rocket/Stripe
               gateway credentials are added, payment will be confirmed by webhook — your order will not be lost even if the connection drops.
             </p>
           </div>

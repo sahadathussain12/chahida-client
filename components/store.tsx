@@ -47,11 +47,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setWishlist(savedWish.filter((id) => PRODUCTS.some((x) => x.id === id)));
     } catch {}
     setReady(true);
-    // Server notifications (order alerts etc.); local welcome stays if offline.
-    apiFetch("/api/notifications").then((d) => {
-      if (d.notifications?.length)
-        setNotifs(d.notifications.map((n: any) => ({ id: n.id, title: n.title, body: n.body, read: !!n.isRead })));
-    }).catch(() => {});
+    // Server notifications are login-only (own + admin alerts); guests keep
+    // the local welcome notification.
+    if (localStorage.getItem("chahida-token"))
+      apiFetch("/api/notifications")
+        .then((d) => {
+          if (d.notifications?.length)
+            setNotifs(d.notifications.map((n: any) => ({ id: n.id, title: n.title, body: n.body, read: !!n.isRead })));
+        })
+        .catch(() => {});
   }, []);
   // Never write before the load above, or the initial [] would wipe saved data.
   useEffect(() => {
@@ -102,7 +106,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     notifs,
     notify,
     markRead: () => {
-      notifs.filter((x) => !x.read).forEach((x) => apiFetch(`/api/notifications/${x.id}/read`, { method: "PATCH" }).catch(() => {}));
+      notifs.filter((x) => !x.read && x.id !== "w").forEach((x) => apiFetch(`/api/notifications/${x.id}/read`, { method: "PATCH" }).catch(() => {}));
       setNotifs(notifs.map((x) => ({ ...x, read: true })));
     },
     cartTotal: cart.reduce((s, i) => s + (product(i.id) ? priceOf(product(i.id)!) * i.qty : 0), 0),

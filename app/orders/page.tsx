@@ -72,30 +72,12 @@ export default function Orders() {
       }
       return;
     }
-    // Other methods preview: simulates the server webhook confirming payment.
-    try {
-      const data = await apiFetch("/api/webhooks/payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderNumber,
-          method,
-          transactionId: "TXN-" + Math.random().toString(36).slice(2, 10).toUpperCase(),
-          idempotencyKey: orderNumber + "-pay",
-        }),
-      });
-      updateOrder(orderNumber, {
-        paymentStatus: "PAID",
-        orderStatus: "CONFIRMED",
-        transactionId: data.transactionId,
-      });
-      notify("Payment complete ✅", `${orderNumber} is now PAID. You will find the memo in Vault.`);
-      toast.success("Payment successful (preview webhook) ✅");
-    } catch {
-      toast.error("Payment failed, please try again");
-    } finally {
-      setPaying(null);
-    }
+    // S1: bKash/Nagad/Rocket have no real gateway confirmation yet, so the
+    // order honestly stays UNPAID — never simulate a payment webhook.
+    toast.info(
+      `${method} online payment is not available yet. Your order stays UNPAID until the gateway confirms or an admin verifies it.`,
+    );
+    setPaying(null);
   };
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
@@ -171,7 +153,7 @@ export default function Orders() {
                   disabled={paying === o.orderNumber}
                   className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] text-white rounded-xl px-4 py-2 font-bold disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  {paying === o.orderNumber ? <><ButtonSpinner /> Processing payment…</> : "Pay Now 💳"}
+                  {paying === o.orderNumber ? <><ButtonSpinner /> Processing…</> : o.paymentMethod === "STRIPE" || o.paymentMethod === "CARD" ? "Pay Now 💳" : "Payment pending"}
                 </button>
               )}
               {o.paymentMethod === "COD" && o.paymentStatus !== "PAID" && (

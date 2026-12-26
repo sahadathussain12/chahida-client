@@ -34,7 +34,7 @@ npm run dev
 `.env.example`-এ শুধু variable-এর **নাম** থাকে, কোনো secret value নেই।
 
 ## Demo admin
-- Email: `admin@chahida.local` · Password: `Admin1234` (শুধু demo)
+- Email: `admin@chahida.local` · Password: `Admin1234` (শুধু local demo — production-এ seed হয় না)
 - Admin page-এ server order/status save করতে admin login লাগবে।
 - Demo coupon: `WELCOME10` (10% ছাড়, min ৳500), `FREEDEL` (free delivery, min ৳1,000)
 
