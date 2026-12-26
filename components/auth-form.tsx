@@ -393,13 +393,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   )}
                 </motion.button>
               </form>
-
-              {mode === "login" && (
-                <motion.p variants={item} className="mt-4 rounded-xl bg-violet-50 px-3.5 py-2.5 text-xs text-zinc-600">
-                  Demo admin: <span className="mono font-semibold">admin@chahida.local</span> /{" "}
-                  <span className="mono font-semibold">Admin1234</span> (demo only)
-                </motion.p>
-              )}
               <motion.p variants={item} className="mt-5 text-center text-sm text-zinc-500">
                 {mode === "register" ? (
                   <>
