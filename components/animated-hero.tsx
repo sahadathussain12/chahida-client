@@ -7,15 +7,15 @@ import { useRef } from "react";
 // headline, parallax on scroll, category marquee — dark indigo/cyan theme.
 const ORBS = [
   { e: "🎧", img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=300&q=80&auto=format&fit=crop", label: "Earbuds ৳1,490", x: "4%", y: "12%", d: 0.1, s: 84 },
-  { e: "🍯", img: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=300&q=80&auto=format&fit=crop", label: "খাঁটি মধু", x: "86%", y: "8%", d: 0.25, s: 76 },
-  { e: "☂️", img: "https://images.unsplash.com/photo-1501999635878-71cb5379c2d8?w=300&q=80&auto=format&fit=crop", label: "ছাতা ৳520", x: "10%", y: "62%", d: 0.4, s: 72 },
+  { e: "🍯", img: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=300&q=80&auto=format&fit=crop", label: "Pure Honey", x: "86%", y: "8%", d: 0.25, s: 76 },
+  { e: "☂️", img: "https://images.unsplash.com/photo-1501999635878-71cb5379c2d8?w=300&q=80&auto=format&fit=crop", label: "Umbrella ৳520", x: "10%", y: "62%", d: 0.4, s: 72 },
   { e: "⌚", img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300&q=80&auto=format&fit=crop", label: "Smartwatch", x: "84%", y: "58%", d: 0.55, s: 88 },
-  { e: "🍵", img: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=300&q=80&auto=format&fit=crop", label: "সিলেটের চা", x: "22%", y: "4%", d: 0.7, s: 62 },
+  { e: "🍵", img: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=300&q=80&auto=format&fit=crop", label: "Sylhet Tea", x: "22%", y: "4%", d: 0.7, s: 62 },
   { e: "🔋", img: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=300&q=80&auto=format&fit=crop", label: "Power Bank", x: "70%", y: "78%", d: 0.85, s: 66 },
-  { e: "👶", img: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=300&q=80&auto=format&fit=crop", label: "বেবি কেয়ার", x: "30%", y: "80%", d: 1.0, s: 60 },
-  { e: "🌀", img: "https://images.unsplash.com/photo-1565151443833-29bf2ba5dd8d?w=300&q=80&auto=format&fit=crop", label: "মিনি ফ্যান", x: "66%", y: "2%", d: 1.15, s: 58 },
+  { e: "👶", img: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=300&q=80&auto=format&fit=crop", label: "Baby Care", x: "30%", y: "80%", d: 1.0, s: 60 },
+  { e: "🌀", img: "https://images.unsplash.com/photo-1565151443833-29bf2ba5dd8d?w=300&q=80&auto=format&fit=crop", label: "Mini Fan", x: "66%", y: "2%", d: 1.15, s: 58 },
 ];
-const WORDS = ["প্রতিদিনের", "চাহিদা,", "এক", "ঠিকানায়"];
+const WORDS = ["Your daily", "needs,", "one", "address."];
 export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -81,7 +81,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ delay: 0.05 + i * 0.08, type: "spring", stiffness: 80, damping: 13 }}
               className={
-                w === "চাহিদা,"
+                w === "needs,"
                   ? "text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]"
                   : ""
               }
@@ -96,8 +96,8 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           transition={{ delay: 0.45 }}
           className="text-zinc-400 mt-4 max-w-2xl mx-auto px-2"
         >
-          ইলেকট্রনিক্স থেকে মুদি, ফ্যাশন থেকে বেবি কেয়ার — bKash, Nagad, Rocket, Card বা Cash on
-          Delivery-তে অর্ডার করুন। AI সহায় বাজেট অনুযায়ী সাজেশন দেবে।
+          From electronics to groceries, fashion to baby care — order with bKash, Nagad, Rocket,
+          Card or Cash on Delivery. The AI assistant will suggest options within your budget.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -108,14 +108,14 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="🔎 স্মার্ট সার্চ: বৃষ্টিতে অফিসের জন্য ছাতা, বাজেট ২৫০০…"
+            placeholder="🔎 Smart search: umbrella for the office in the rain, budget 2500…"
             className="flex-1 bg-transparent px-3 outline-none text-sm min-w-0"
           />
           <Link
             href="/assistant"
             className="bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2.5 font-bold text-sm whitespace-nowrap"
           >
-            AI দিয়ে খুঁজুন
+            Search with AI
           </Link>
         </motion.div>
         <motion.div
@@ -129,7 +129,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
             "🛡 Digital Warranty Vault",
             "🤖 AI Shopping Assistant",
             "⚡ n8n Order Automation",
-            "🚚 সারাদেশে ডেলিভারি",
+            "🚚 Nationwide delivery",
           ].map((s) => (
             <span
               key={s}
@@ -148,14 +148,14 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
         >
           {[...Array(2)].flatMap((_, k) =>
             [
-              "🎧 ইলেকট্রনিক্স",
-              "🏠 বাসা ও রান্নাঘর",
-              "🛒 নিত্যপ্রয়োজনীয়",
-              "👕 ফ্যাশন",
-              "🧴 স্বাস্থ্য ও যত্ন",
-              "📚 স্টেশনারি",
-              "👶 বেবি কেয়ার",
-              "🍯 স্থানীয় ও সিজনাল",
+              "🎧 Electronics",
+              "🏠 Home & Kitchen",
+              "🛒 Daily Essentials",
+              "👕 Fashion",
+              "🧴 Health & Care",
+              "📚 Stationery",
+              "👶 Baby Care",
+              "🍯 Local & Seasonal",
             ].map((c) => <span key={k + c}>{c}</span>),
           )}
         </motion.div>

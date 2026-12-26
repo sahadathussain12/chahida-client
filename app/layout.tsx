@@ -6,14 +6,17 @@ import { AuthProvider } from "@/components/auth-provider";
 import { Nav, CartDrawer, Footer } from "@/components/chrome";
 import { AgentWidget } from "@/components/agent-chat";
 import { WhatsAppButton } from "@/components/whatsapp";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
 export const metadata = {
-  title: "Chahida চাহিদা — প্রতিদিনের চাহিদা, এক ঠিকানায়",
-  description:
-    "Smart multi-category e-commerce with AI agent, bKash/Nagad/Rocket/Stripe/COD and digital warranty vault.",
+  metadataBase: new URL(SITE),
+  title: { default: "Chahida — Your everyday needs, one address", template: "%s | Chahida" },
+  description: "Your everyday needs, one address — multi-category e-commerce, AI assistant, COD and digital warranty vault.",
+  openGraph: { title: "Chahida", description: "Your everyday needs, one address.", url: SITE, siteName: "Chahida", locale: "en_BD", type: "website" },
+  twitter: { card: "summary_large_image", title: "Chahida", description: "Your everyday needs, one address." },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn">
+    <html lang="en">
       <body>
         <StoreProvider>
           <AuthProvider>

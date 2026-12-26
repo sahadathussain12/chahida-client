@@ -26,13 +26,13 @@ export default function Vault() {
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Digital Warranty Vault 🛡</h1>
       <p className="text-zinc-400 text-sm mt-2">
-        ডিজিটাল মেমো আর ওয়ারেন্টির মেয়াদ — কাগজ হারালেও এখানে থাকবে। মেয়াদ শেষের ৭ দিন আগে n8n
-        reminder পাঠাবে।
+        Your digital memos and warranty expiry dates — kept here even if you lose the paper. n8n will send a
+        reminder 7 days before expiry.
       </p>
-      {!ready && <div className="mt-10"><Spinner size="lg" label="Vault লোড হচ্ছে…" /></div>}
+      {!ready && <div className="mt-10"><Spinner size="lg" label="Loading Vault…" /></div>}
       {ready && paid.length === 0 && (
         <p className="text-zinc-400 mt-8">
-          PAID বা Cash on Delivery অর্ডার হলে এখানে মেমো তৈরি হবে।{" "}
+          A memo will be created here for PAID or Cash on Delivery orders.{" "}
           <Link href="/orders" className="text-[#D97706]">
             My Orders →
           </Link>
@@ -44,11 +44,11 @@ export default function Vault() {
             <p className="font-bold">{w.title}</p>
             <p className="mono text-xs text-zinc-500 mt-0.5">{w.orderNumber}</p>
             <div className="text-sm mt-3 space-y-1 text-zinc-700">
-              <p>কেনার তারিখ: {w.start.toLocaleDateString("bn-BD")}</p>
-              <p>ওয়ারেন্টি শেষ: {w.end.toLocaleDateString("bn-BD")}</p>
+              <p>Purchase date: {w.start.toLocaleDateString("en-GB")}</p>
+              <p>Warranty ends: {w.end.toLocaleDateString("en-GB")}</p>
             </div>
             <p className="mt-3 inline-block bg-emerald-50 text-[#10B981] font-bold text-sm rounded-full px-3 py-1.5">
-              ⏳ আর {w.days} দিন বাকি
+              ⏳ {w.days} days left
             </p>
           </div>
         ))}
@@ -60,7 +60,7 @@ export default function Vault() {
         >
           <div className="flex justify-between">
             <p className="font-bold">
-              🧾 ডিজিটাল মেমো <span className="mono text-sm">{o.orderNumber}</span>
+              🧾 Digital Memo <span className="mono text-sm">{o.orderNumber}</span>
             </p>
             <button
               onClick={() => window.print()}
@@ -79,14 +79,14 @@ export default function Vault() {
               </p>
             ))}
             <p className="flex justify-between text-zinc-400">
-              <span>ডেলিভারি</span>
+              <span>Delivery</span>
               <span>{fmt(o.shippingFee)}</span>
             </p>
             <p className="flex justify-between font-extrabold border-t border-zinc-200 pt-2">
-              <span>সর্বমোট ({o.paymentMethod})</span>
+              <span>Total ({o.paymentMethod})</span>
               <span className="text-[#10B981]">
                 {fmt(o.totalAmount)}{" "}
-                {o.paymentStatus === "PAID" ? "PAID ✓" : "ডেলিভারিতে পরিশোধ 💵"}
+                {o.paymentStatus === "PAID" ? "PAID ✓" : "Pay on delivery 💵"}
               </span>
             </p>
           </div>

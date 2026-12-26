@@ -34,19 +34,19 @@ export function ProductCard({ x }: { x: Product }) {
           )}
           <button
             onClick={(e) => { e.preventDefault(); toggleWish(x.id); }}
-            aria-label={wished ? "Wishlist থেকে সরান" : "Wishlist-এ যোগ করুন"}
+            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
             className={`absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full shadow backdrop-blur transition active:scale-90 ${wished ? "bg-red-500 text-white" : "bg-white/90 text-zinc-600 hover:text-red-500"}`}
           >
             <FiHeart size={15} fill={wished ? "currentColor" : "none"} />
           </button>
           {x.warrantyMonths > 0 && (
             <span className="absolute right-2 top-2 bg-black/70 text-[#10B981] text-[11px] font-bold rounded-full px-2 py-0.5 backdrop-blur">
-              🛡 {x.warrantyMonths} মাস
+              🛡 {x.warrantyMonths} months
             </span>
           )}
           {x.stock < 20 && (
             <span className="absolute left-2 bottom-2 bg-black/70 text-[#F59E0B] text-[11px] font-bold rounded-full px-2 py-0.5 backdrop-blur">
-              মাত্র {x.stock}টি বাকি
+              Only {x.stock} left
             </span>
           )}
         </div>
@@ -55,7 +55,7 @@ export function ProductCard({ x }: { x: Product }) {
       </Link>
       <div className="flex items-center gap-2 mt-1 text-xs">
         <span className="text-amber-400">★ {x.rating}</span>
-        <span className="text-zinc-500">স্টক {x.stock}</span>
+        <span className="text-zinc-500">Stock {x.stock}</span>
       </div>
       <div className="flex items-end justify-between mt-2 gap-2">
         <p className="text-base sm:text-lg font-extrabold text-[#D97706]">

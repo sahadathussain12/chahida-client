@@ -13,14 +13,14 @@ const badge = (s: string) =>
       ? "bg-amber-50 text-[#F59E0B]"
       : "bg-zinc-100 text-zinc-700";
 const STEPS = [
-  { key: "PENDING", label: "অর্ডার পেয়েছি", icon: "🧾" },
-  { key: "CONFIRMED", label: "Confirm হয়েছে", icon: "✅" },
-  { key: "SHIPPED", label: "পাঠানো হয়েছে", icon: "🚚" },
-  { key: "DELIVERED", label: "ডেলিভারি হয়েছে", icon: "🎉" },
+  { key: "PENDING", label: "Order received", icon: "🧾" },
+  { key: "CONFIRMED", label: "Confirmed", icon: "✅" },
+  { key: "SHIPPED", label: "Shipped", icon: "🚚" },
+  { key: "DELIVERED", label: "Delivered", icon: "🎉" },
 ];
 function Timeline({ status }: { status: string }) {
   if (status === "CANCELLED")
-    return <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">❌ এই অর্ডার বাতিল হয়েছে</p>;
+    return <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">❌ This order has been cancelled</p>;
   const at = Math.max(0, STEPS.findIndex((x) => x.key === status));
   return (
     <ol className="mt-4 flex items-start" aria-label={`Order status: ${status}`}>
@@ -46,7 +46,7 @@ export default function Orders() {
     try {
       setTracked(await apiFetch(`/api/orders/track/${encodeURIComponent(no)}`));
     } catch {
-      toast.error("এই order number পাওয়া যায়নি");
+      toast.error("This order number was not found");
     } finally { setTracking(false); }
   };
   const { ready, orders, updateOrder, notify } = useStore();
@@ -70,10 +70,10 @@ export default function Orders() {
         orderStatus: "CONFIRMED",
         transactionId: data.transactionId,
       });
-      notify("পেমেন্ট সম্পন্ন ✅", `${orderNumber} PAID হয়ে গেছে। মেমো Vault-এ পাবেন।`);
-      toast.success("পেমেন্ট সফল (preview webhook) ✅");
+      notify("Payment complete ✅", `${orderNumber} is now PAID. You will find the memo in Vault.`);
+      toast.success("Payment successful (preview webhook) ✅");
     } catch {
-      toast.error("পেমেন্ট ব্যর্থ, আবার চেষ্টা করুন");
+      toast.error("Payment failed, please try again");
     } finally {
       setPaying(null);
     }
@@ -82,26 +82,26 @@ export default function Orders() {
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">My Orders 📦</h1>
       <form onSubmit={track} className="mt-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
-        <p className="text-sm font-bold">🔎 Order Tracking — order number দিয়ে খুঁজুন</p>
+        <p className="text-sm font-bold">🔎 Order Tracking — search by order number</p>
         <div className="mt-2.5 flex gap-2">
-          <input value={trackNo} onChange={(e) => setTrackNo(e.target.value)} placeholder="যেমন: CHD-123456" className="min-w-0 flex-1 rounded-full border border-zinc-200 bg-violet-50/50 px-4 py-2.5 text-sm outline-none focus:border-violet-400 focus:bg-white" />
+          <input value={trackNo} onChange={(e) => setTrackNo(e.target.value)} placeholder="e.g. CHD-123456" className="min-w-0 flex-1 rounded-full border border-zinc-200 bg-violet-50/50 px-4 py-2.5 text-sm outline-none focus:border-violet-400 focus:bg-white" />
           <button disabled={tracking || !trackNo.trim()} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow disabled:opacity-50">
             {tracking ? <ButtonSpinner /> : "🔎"} Track
           </button>
         </div>
         {tracked && (
           <div className="mt-3">
-            <p className="text-sm"><span className="mono font-bold">{tracked.orderNumber}</span> • {tracked.itemCount}টি পণ্য • <b className="text-amber-600">{fmt(tracked.totalAmount)}</b> • {tracked.paymentMethod} ({tracked.paymentStatus})</p>
+            <p className="text-sm"><span className="mono font-bold">{tracked.orderNumber}</span> • {tracked.itemCount} items • <b className="text-amber-600">{fmt(tracked.totalAmount)}</b> • {tracked.paymentMethod} ({tracked.paymentStatus})</p>
             <Timeline status={tracked.orderStatus} />
           </div>
         )}
       </form>
-      {!ready && <div className="mt-10"><Spinner size="lg" label="অর্ডার লোড হচ্ছে…" /></div>}
+      {!ready && <div className="mt-10"><Spinner size="lg" label="Loading orders…" /></div>}
       {ready && orders.length === 0 && (
         <p className="text-zinc-400 mt-6">
-          এখনো অর্ডার নেই।{" "}
+          No orders yet.{" "}
           <Link href="/" className="text-[#D97706]">
-            কেনাকাটা শুরু করুন →
+            Start shopping →
           </Link>
         </p>
       )}
@@ -131,7 +131,7 @@ export default function Orders() {
                   <span>
                     {i.title} × {i.qty}
                     {i.warrantyMonths > 0 && (
-                      <span className="text-[#10B981]"> 🛡{i.warrantyMonths}মাস</span>
+                      <span className="text-[#10B981]"> 🛡{i.warrantyMonths} months</span>
                     )}
                   </span>
                   <span>{fmt(i.price * i.qty)}</span>
@@ -140,7 +140,7 @@ export default function Orders() {
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-zinc-200 mt-3 pt-3 text-sm">
               <span className="text-zinc-400">
-                {o.paymentMethod} • ডেলিভারি {fmt(o.shippingFee)}
+                {o.paymentMethod} • delivery {fmt(o.shippingFee)}
               </span>
               <span className="font-extrabold text-[#D97706]">{fmt(o.totalAmount)}</span>
               {o.transactionId && (
@@ -152,20 +152,20 @@ export default function Orders() {
                   disabled={paying === o.orderNumber}
                   className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] text-white rounded-xl px-4 py-2 font-bold disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  {paying === o.orderNumber ? <><ButtonSpinner /> পেমেন্ট হচ্ছে…</> : "Pay Now 💳"}
+                  {paying === o.orderNumber ? <><ButtonSpinner /> Processing payment…</> : "Pay Now 💳"}
                 </button>
               )}
               {o.paymentMethod === "COD" && o.paymentStatus !== "PAID" && (
                 <span className="ml-auto flex items-center gap-3">
-                  <span className="text-[#F59E0B] font-semibold">ডেলিভারিতে টাকা দিন 💵</span>
+                  <span className="text-[#F59E0B] font-semibold">Pay on delivery 💵</span>
                   <Link href="/dashboard/vault" className="text-[#10B981] font-semibold">
-                    মেমো ও ওয়ারেন্টি →
+                    Memo & warranty →
                   </Link>
                 </span>
               )}
               {o.paymentStatus === "PAID" && (
                 <Link href="/dashboard/vault" className="ml-auto text-[#10B981] font-semibold">
-                  মেমো ও ওয়ারেন্টি দেখুন →
+                  View memo & warranty →
                 </Link>
               )}
             </div>

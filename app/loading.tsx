@@ -1,5 +1,5 @@
 import { PageSpinner } from "@/components/spinner";
 
 export default function Loading() {
-  return <PageSpinner label="পেজ লোড হচ্ছে…" />;
+  return <PageSpinner label="Loading page…" />;
 }

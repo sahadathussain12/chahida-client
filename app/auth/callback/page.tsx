@@ -33,7 +33,7 @@ export default function AuthCallbackPage() {
         if (!res.ok) throw new Error("invalid token");
         const data = await res.json();
         login(token, data.user);
-        toast.success("Google দিয়ে login হয়েছে! স্বাগতম 🎉");
+        toast.success("Logged in with Google! Welcome 🎉");
         const savedNext = sessionStorage.getItem("chahida-next") || "";
         sessionStorage.removeItem("chahida-next");
         router.replace(
@@ -53,13 +53,13 @@ export default function AuthCallbackPage() {
     <div className="max-w-md mx-auto px-4 py-16 text-center">
       {failed ? (
         <>
-          <p className="text-red-700">Google login সম্পূর্ণ হয়নি।</p>
+          <p className="text-red-700">Google login was not completed.</p>
           <a href="/login" className="mt-4 inline-block text-[#D97706] font-semibold">
-            আবার login করুন
+            Log in again
           </a>
         </>
       ) : (
-        <Spinner size="lg" label="Google login হচ্ছে, অপেক্ষা করুন…" />
+        <Spinner size="lg" label="Logging in with Google, please wait…" />
       )}
     </div>
   );

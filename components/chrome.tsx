@@ -54,7 +54,6 @@ export function Nav() {
             <FiMenu size={24} />
           </button>
           <Link href="/" className="text-xl font-extrabold">
-            চাহিদা{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
               Chahida
             </span>
@@ -179,7 +178,6 @@ export function Nav() {
             >
               <div className="flex items-center justify-between">
                 <p className="text-lg font-extrabold">
-                  চাহিদা{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
                     Chahida
                   </span>
@@ -257,7 +255,7 @@ export function Nav() {
                   WhatsApp{WHATSAPP_IS_DEMO ? " (demo)" : `: ${WHATSAPP_NUMBER}`}
                 </a>
               </nav>
-              <p className="mt-auto text-xs text-zinc-500">প্রতিদিনের চাহিদা, এক ঠিকানায়।</p>
+              <p className="mt-auto text-xs text-zinc-500">Your daily needs, one address.</p>
             </motion.aside>
           </>
         )}
@@ -310,15 +308,15 @@ export function CartDrawer() {
             className="fixed right-0 top-0 h-full w-[92vw] max-w-sm bg-[#FFFFFF] border-l border-[#E4E4E7] z-50 p-5 flex flex-col"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">আপনার কার্ট 🛒</h2>
+              <h2 className="text-lg font-bold">Your Cart 🛒</h2>
               <button onClick={() => setCartOpen(false)}>
                 <FiX size={22} />
               </button>
             </div>
             <div className="flex-1 overflow-auto mt-4 space-y-3">
-              {!ready && <Spinner label="কার্ট লোড হচ্ছে…" />}
+              {!ready && <Spinner label="Loading cart…" />}
               {ready && cart.length === 0 && (
-                <p className="text-zinc-400 text-sm">কার্ট খালি। পছন্দের পণ্য যোগ করুন।</p>
+                <p className="text-zinc-400 text-sm">Your cart is empty. Add products you like.</p>
               )}
               {cart.map((i) => {
                 const x = product(i.id);
@@ -363,7 +361,7 @@ export function CartDrawer() {
                   disabled
                   className="block w-full text-center mt-3 bg-zinc-100 text-zinc-500 rounded-xl py-3 font-bold cursor-not-allowed"
                 >
-                  কার্ট খালি — আগে পণ্য যোগ করুন
+                  Cart is empty — add products first
                 </button>
               ) : (
                 <Link
@@ -386,15 +384,15 @@ export function Footer() {
     <footer className="border-t border-[#E4E4E7] mt-16 pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-4 gap-6 text-sm text-zinc-400">
         <div>
-          <p className="text-zinc-900 font-extrabold text-lg">চাহিদা Chahida</p>
-          <p>প্রতিদিনের চাহিদা, এক ঠিকানায়।</p>
+          <p className="text-zinc-900 font-extrabold text-lg">Chahida</p>
+          <p>Your daily needs, one address.</p>
         </div>
         <div>
           <p className="text-zinc-900 font-bold mb-2">Payments</p>
           <p>bKash • Nagad • Rocket • Stripe Card • Cash on Delivery</p>
         </div>
         <div>
-          <p className="text-zinc-900 font-bold mb-2">যোগাযোগ</p>
+          <p className="text-zinc-900 font-bold mb-2">Contact</p>
           <a
             href={whatsappLink()}
             target="_blank"
@@ -402,9 +400,9 @@ export function Footer() {
             className="flex items-center gap-2 text-[#25D366] font-semibold"
           >
             <FaWhatsapp size={18} /> WhatsApp: {WHATSAPP_NUMBER}
-            {WHATSAPP_IS_DEMO ? " (demo — আসল নম্বর পরে বসবে)" : ""}
+            {WHATSAPP_IS_DEMO ? " (demo — real number coming soon)" : ""}
           </a>
-          <p className="mt-2">অর্ডার, ডেলিভারি বা ওয়ারেন্টি — WhatsApp-এ মেসেজ করুন।</p>
+          <p className="mt-2">Message us on WhatsApp for orders, delivery or warranty.</p>
         </div>
         <div>
           <p className="text-zinc-900 font-bold mb-2">Automation</p>

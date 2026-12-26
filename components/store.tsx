@@ -32,7 +32,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [notifs, setNotifs] = useState<Ctx["notifs"]>([
-    { id: "w", title: "চাহিদায় স্বাগতম 🎉", body: "প্রতিদিনের চাহিদা, এক ঠিকানায়।", read: false },
+    { id: "w", title: "Welcome to Chahida 🎉", body: "Your daily needs, one address.", read: false },
   ]);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -66,7 +66,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const toggleWish = (id: string) =>
     setWishlist((w) => {
       const has = w.includes(id);
-      toast.success(has ? "Wishlist থেকে সরানো হয়েছে" : "Wishlist-এ যোগ হয়েছে ❤️");
+      toast.success(has ? "Removed from wishlist" : "Added to wishlist ❤️");
       return has ? w.filter((x) => x !== id) : [...w, id];
     });
   const product = (id: string) => PRODUCTS.find((x) => x.id === id);
@@ -77,7 +77,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ? c.map((x) => (x.id === id ? { ...x, qty: x.qty + 1 } : x))
         : [...c, { id, qty: 1 }];
     });
-    toast.success("কার্টে যোগ হয়েছে 🛒");
+    toast.success("Added to cart 🛒");
   };
   const setQty = (id: string, q: number) =>
     setCart((c) =>

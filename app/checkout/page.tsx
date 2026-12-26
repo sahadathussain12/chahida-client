@@ -17,11 +17,11 @@ import { useStore } from "@/components/store";
 import { Spinner, ButtonSpinner } from "@/components/spinner";
 import { toast } from "react-toastify";
 const METHODS = [
-  { id: "BKASH", name: "bKash", emoji: "🩷", note: "মোবাইল ব্যাংকিং" },
-  { id: "NAGAD", name: "Nagad", emoji: "🟠", note: "মোবাইল ব্যাংকিং" },
-  { id: "ROCKET", name: "Rocket", emoji: "🚀", note: "ডাচ-বাংলা ব্যাংক" },
+  { id: "BKASH", name: "bKash", emoji: "🩷", note: "Mobile banking" },
+  { id: "NAGAD", name: "Nagad", emoji: "🟠", note: "Mobile banking" },
+  { id: "ROCKET", name: "Rocket", emoji: "🚀", note: "Dutch-Bangla Bank" },
   { id: "STRIPE", name: "Card (Stripe)", emoji: "💳", note: "Visa / Mastercard" },
-  { id: "COD", name: "Cash on Delivery", emoji: "💵", note: "পণ্য হাতে পেয়ে টাকা" },
+  { id: "COD", name: "Cash on Delivery", emoji: "💵", note: "Pay when you receive your product" },
 ];
 export default function Checkout() {
   const { ready, cart, cartTotal, product, saveOrder, clearCart, notify } = useStore();
@@ -55,7 +55,7 @@ export default function Checkout() {
 
   const applyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
-    if (!code) return toast.error("Coupon code লিখুন");
+    if (!code) return toast.error("Enter a coupon code");
     setCouponBusy(true);
     try {
       const d = await apiFetch("/api/coupons/validate", {
@@ -67,7 +67,7 @@ export default function Checkout() {
     } catch {
       // Server offline or coupon invalid — check locally for a clear message.
       const local = validateCouponLocal(coupons, code, cartTotal);
-      if (!local.valid) return toast.error(local.error || "Coupon কাজ করছে না");
+      if (!local.valid) return toast.error(local.error || "This coupon is not working");
       setApplied({ code, discount: local.discount || 0, freeDelivery: !!local.freeDelivery });
       toast.success(`Coupon applied ✅ ${code} (preview)`);
     } finally {
@@ -76,11 +76,11 @@ export default function Checkout() {
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cart.length) return toast.error("কার্ট খালি");
+    if (!cart.length) return toast.error("Your cart is empty");
     // Same BD mobile rule the server uses — catch it here with a clear message
     // instead of silently saving an order the server rejected.
     if (!/^01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, "").replace(/^\+?880/, "0")))
-      return toast.error("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
+      return toast.error("Enter a valid mobile number (01XXXXXXXXX)");
     setBusy(true);
     const order: Order = {
       orderNumber: "CHD-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
@@ -121,16 +121,16 @@ export default function Checkout() {
       // why. Only a network failure (server offline) falls back to local save.
       if ((err as { status?: number })?.status) {
         setBusy(false);
-        return toast.error(err instanceof Error ? err.message : "অর্ডার হয়নি, আবার চেষ্টা করুন");
+        return toast.error(err instanceof Error ? err.message : "Order failed, please try again");
       }
     }
     saveOrder(order);
     clearCart();
-    notify("অর্ডার তৈরি হয়েছে ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
+    notify("Order placed ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
     toast.success(
       form.method === "COD"
-        ? "অর্ডার সম্পন্ন! ডেলিভারিতে টাকা দিন 💵"
-        : "অর্ডার তৈরি (PENDING/UNPAID) — My Orders থেকে Pay Now করুন",
+        ? "Order complete! Pay on delivery 💵"
+        : "Order created (PENDING/UNPAID) — use Pay Now from My Orders",
     );
     router.push("/orders");
   };
@@ -140,21 +140,21 @@ export default function Checkout() {
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Checkout</h1>
       {!ready ? (
-        <div className="mt-10"><Spinner size="lg" label="কার্ট লোড হচ্ছে…" /></div>
+        <div className="mt-10"><Spinner size="lg" label="Loading cart…" /></div>
       ) : cart.length === 0 ? (
         <p className="text-zinc-400 mt-6">
-          কার্ট খালি।{" "}
+          Your cart is empty.{" "}
           <Link href="/" className="text-[#D97706]">
-            কেনাকাটা করুন →
+            Shop now →
           </Link>
         </p>
       ) : (
         <form onSubmit={submit} className="grid md:grid-cols-5 gap-6 mt-6">
           <div className="md:col-span-3 space-y-3 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5">
-            <h2 className="font-bold">ডেলিভারির তথ্য</h2>
+            <h2 className="font-bold">Delivery Information</h2>
             <input
               required
-              placeholder="আপনার নাম *"
+              placeholder="Your name *"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className={inp}
@@ -162,14 +162,14 @@ export default function Checkout() {
             <div className="grid grid-cols-2 gap-3">
               <input
                 required
-                placeholder="মোবাইল নম্বর *"
+                placeholder="Mobile number *"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 className={inp}
               />
               <input
                 type="email"
-                placeholder="ইমেইল"
+                placeholder="Email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className={inp}
@@ -177,7 +177,7 @@ export default function Checkout() {
             </div>
             <textarea
               required
-              placeholder="সম্পূর্ণ ঠিকানা *"
+              placeholder="Full address *"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               className={inp}
@@ -190,12 +190,12 @@ export default function Checkout() {
             >
               {zones.map((z) => (
                 <option key={z.id} value={z.id}>
-                  {z.name} — ডেলিভারি {fmt(z.charge)}
+                  {z.name} — delivery {fmt(z.charge)}
                   {z.freeAbove ? ` (free ≥ ${fmt(z.freeAbove)})` : ""}
                 </option>
               ))}
             </select>
-            <h2 className="font-bold pt-2">পেমেন্ট মাধ্যম</h2>
+            <h2 className="font-bold pt-2">Payment Method</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {METHODS.map((m) => (
                 <button
@@ -211,13 +211,13 @@ export default function Checkout() {
               ))}
             </div>
             <p className="text-xs text-zinc-500">
-              ℹ️ Preview মোড: অর্ডার PENDING/UNPAID হিসেবে তৈরি হবে। আসল bKash/Nagad/Rocket/Stripe
-              gateway credential বসালে webhook দিয়ে পেমেন্ট confirm হবে — নেট গেলেও অর্ডার হারাবে না।
+              ℹ️ Preview mode: your order will be created as PENDING/UNPAID. Once real bKash/Nagad/Rocket/Stripe
+              gateway credentials are added, payment will be confirmed by webhook — your order will not be lost even if the connection drops.
             </p>
           </div>
           <div className="md:col-span-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 h-fit">
             <h2 className="font-bold mb-3">Order Summary</h2>
-            {dataLoading && <p className="mb-3"><Spinner size="sm" label="Coupon ও delivery zone লোড হচ্ছে…" /></p>}
+            {dataLoading && <p className="mb-3"><Spinner size="sm" label="Loading coupons and delivery zones…" /></p>}
             {cart.map((i) => {
               const x = product(i.id);
               if (!x) return null;
@@ -236,12 +236,12 @@ export default function Checkout() {
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-sm py-1.5 text-[#10B981]">
-                <span>Coupon ছাড় ({applied?.code})</span>
+                <span>Coupon discount ({applied?.code})</span>
                 <span>−{fmt(discount)}</span>
               </div>
             )}
             <div className="flex justify-between text-sm py-1.5 text-zinc-400">
-              <span>ডেলিভারি ফি ({zone?.name})</span>
+              <span>Delivery fee ({zone?.name})</span>
               <span>{fee === 0 ? "FREE 🎉" : fmt(fee)}</span>
             </div>
             <div className="flex gap-2 mt-3">
@@ -257,27 +257,27 @@ export default function Checkout() {
                 disabled={couponBusy}
                 className="px-4 rounded-xl bg-[#7C3AED] font-bold text-sm disabled:opacity-60 inline-flex items-center gap-2"
               >
-                {couponBusy ? <><ButtonSpinner /> যাচাই…</> : "Apply"}
+                {couponBusy ? <><ButtonSpinner /> Checking…</> : "Apply"}
               </button>
             </div>
             {applied && (
               <p className="text-xs text-[#10B981] mt-2">
                 ✅ {applied.code} applied
-                {applied.freeDelivery ? " — free delivery" : ` — ছাড় ${fmt(discount)}`}{" "}
+                {applied.freeDelivery ? " — free delivery" : ` — discount ${fmt(discount)}`}{" "}
                 <button type="button" className="text-zinc-400 underline" onClick={() => setApplied(null)}>
                   remove
                 </button>
               </p>
             )}
             <div className="flex justify-between font-extrabold text-lg border-t border-zinc-200 mt-2 pt-3">
-              <span>সর্বমোট</span>
+              <span>Total</span>
               <span className="text-[#D97706]">{fmt(total)}</span>
             </div>
             <button
               disabled={busy}
               className="w-full mt-4 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3.5 font-bold disabled:opacity-50"
             >
-              {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> অর্ডার হচ্ছে…</span> : "অর্ডার করুন →"}
+              {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> Placing order…</span> : "Place Order →"}
             </button>
           </div>
         </form>

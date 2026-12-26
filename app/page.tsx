@@ -39,7 +39,7 @@ export default function Home() {
           className={`rounded-2xl border p-3 text-center ${cat === "all" ? "border-[#7C3AED] bg-violet-100/70" : "border-[#E4E4E7] bg-[#FFFFFF]"}`}
         >
           <span className="text-2xl block">✨</span>
-          <span className="text-[11px] font-semibold">সব</span>
+          <span className="text-[11px] font-semibold">All</span>
         </button>
         {CATEGORIES.map((c) => (
           <button
@@ -54,11 +54,11 @@ export default function Home() {
       </section>
       <section className="flex flex-wrap items-center gap-3 mt-8 text-sm">
         <h2 className="text-xl font-extrabold mr-auto">
-          {cat === "all" ? "সব পণ্য" : CATEGORIES.find((c) => c.id === cat)?.name}{" "}
-          <span className="text-zinc-500 text-sm font-normal">({list.length}টি)</span>
+          {cat === "all" ? "All Products" : CATEGORIES.find((c) => c.id === cat)?.name}{" "}
+          <span className="text-zinc-500 text-sm font-normal">({list.length} items)</span>
         </h2>
         <label className="text-zinc-400">
-          সর্বোচ্চ দাম ৳{maxPrice}
+          Max price ৳{maxPrice}
           <input
             type="range"
             min={300}
@@ -76,34 +76,34 @@ export default function Home() {
             onChange={(e) => setWarrantyOnly(e.target.checked)}
             className="accent-[#10B981]"
           />{" "}
-          ওয়ারেন্টিসহ
+          With warranty
         </label>
-        <select value={minRating} onChange={(e) => setMinRating(+e.target.value)} className="bg-[#FFFFFF] border border-zinc-200 rounded-xl px-3 py-2" aria-label="সর্বনিম্ন রেটিং">
-          <option value={0}>সব রেটিং</option>
+        <select value={minRating} onChange={(e) => setMinRating(+e.target.value)} className="bg-[#FFFFFF] border border-zinc-200 rounded-xl px-3 py-2" aria-label="Minimum rating">
+          <option value={0}>All ratings</option>
           <option value={4}>★ 4+</option>
           <option value={4.5}>★ 4.5+</option>
         </select>
         <label className="flex items-center gap-1.5 text-zinc-700">
-          <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="accent-[#7C3AED]" /> স্টকে আছে
+          <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="accent-[#7C3AED]" /> In stock
         </label>
         <label className="flex items-center gap-1.5 text-zinc-700">
-          <input type="checkbox" checked={discountOnly} onChange={(e) => setDiscountOnly(e.target.checked)} className="accent-[#EF4444]" /> ছাড় আছে
+          <input type="checkbox" checked={discountOnly} onChange={(e) => setDiscountOnly(e.target.checked)} className="accent-[#EF4444]" /> On sale
         </label>
-        <button onClick={clearFilters} className="rounded-xl bg-violet-50 px-3 py-2 font-semibold text-violet-700 ring-1 ring-violet-200 transition hover:bg-violet-100 active:scale-95">ফিল্টার মুছুন</button>
+        <button onClick={clearFilters} className="rounded-xl bg-violet-50 px-3 py-2 font-semibold text-violet-700 ring-1 ring-violet-200 transition hover:bg-violet-100 active:scale-95">Clear filters</button>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
           className="bg-[#FFFFFF] border border-zinc-200 rounded-xl px-3 py-2"
         >
-          <option value="popular">জনপ্রিয়</option>
-          <option value="low">দাম: কম → বেশি</option>
-          <option value="high">দাম: বেশি → কম</option>
-          <option value="rating">রেটিং</option>
+          <option value="popular">Popular</option>
+          <option value="low">Price: Low → High</option>
+          <option value="high">Price: High → Low</option>
+          <option value="rating">Rating</option>
         </select>
       </section>
       {list.length === 0 ? (
         <p className="text-center text-zinc-400 py-16">
-          কোনো পণ্য মিলল না। <button onClick={clearFilters} className="font-bold text-violet-700 underline">ফিল্টার মুছে</button> আবার দেখুন, বা AI সহায়কে জিজ্ঞেস করুন 🤖
+          No products matched. <button onClick={clearFilters} className="font-bold text-violet-700 underline">Clear the filters</button> and try again, or ask the AI assistant 🤖
         </p>
       ) : (
         <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 mt-5">

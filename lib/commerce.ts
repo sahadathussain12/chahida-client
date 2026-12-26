@@ -28,7 +28,7 @@ export const SEED_COUPONS: Coupon[] = [
     value: 10,
     minOrder: 500,
     active: true,
-    description: "10% ছাড় (সর্বনিম্ন ৳500)",
+    description: "10% off (minimum order ৳500)",
   },
   {
     code: "FREEDEL",
@@ -36,15 +36,15 @@ export const SEED_COUPONS: Coupon[] = [
     value: 0,
     minOrder: 1000,
     active: true,
-    description: "Free delivery (সর্বনিম্ন ৳1,000)",
+    description: "Free delivery (minimum order ৳1,000)",
   },
 ];
 
 export const SEED_ZONES: DeliveryZone[] = [
-  { id: "dhaka", name: "Dhaka / ঢাকা", charge: 60, freeAbove: 2000 },
-  { id: "chattogram", name: "Chattogram / চট্টগ্রাম", charge: 100, freeAbove: 3000 },
-  { id: "sylhet-moulvibazar", name: "Sylhet / Moulvibazar — সিলেট / মৌলভীবাজার", charge: 80, freeAbove: 2500 },
-  { id: "other", name: "Other districts / অন্যান্য জেলা", charge: 120, freeAbove: 3000 },
+  { id: "dhaka", name: "Dhaka", charge: 60, freeAbove: 2000 },
+  { id: "chattogram", name: "Chattogram", charge: 100, freeAbove: 3000 },
+  { id: "sylhet-moulvibazar", name: "Sylhet / Moulvibazar", charge: 80, freeAbove: 2500 },
+  { id: "other", name: "Other districts", charge: 120, freeAbove: 3000 },
 ];
 
 export interface CouponResult {
@@ -62,12 +62,12 @@ export function validateCouponLocal(
   subtotal: number,
 ): CouponResult {
   const coupon = coupons.find((c) => c.code === code.trim().toUpperCase());
-  if (!coupon) return { valid: false, error: "Coupon পাওয়া যায়নি" };
-  if (!coupon.active) return { valid: false, error: "Coupon active নেই" };
+  if (!coupon) return { valid: false, error: "Coupon not found" };
+  if (!coupon.active) return { valid: false, error: "Coupon is not active" };
   if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now())
-    return { valid: false, error: "Coupon-এর মেয়াদ শেষ" };
+    return { valid: false, error: "Coupon has expired" };
   if (subtotal < coupon.minOrder)
-    return { valid: false, error: `এই coupon-এর জন্য সর্বনিম্ন অর্ডার ৳${coupon.minOrder}` };
+    return { valid: false, error: `Minimum order ৳${coupon.minOrder} required for this coupon` };
   const discount =
     coupon.type === "PERCENT"
       ? Math.round((subtotal * coupon.value) / 100)

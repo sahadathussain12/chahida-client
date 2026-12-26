@@ -21,14 +21,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       router.replace(`/login?next=${encodeURIComponent(`/product/${slug}`)}`);
   }, [ready, user, slug, router]);
   if (!ready || !user)
-    return <PageSpinner label="Login যাচাই হচ্ছে…" />;
+    return <PageSpinner label="Verifying login…" />;
   const x = PRODUCTS.find((p) => p.slug === slug);
   if (!x)
     return (
       <p className="text-center py-20 text-zinc-400">
-        পণ্য পাওয়া যায়নি।{" "}
+        Product not found.{" "}
         <Link href="/" className="text-[#D97706]">
-          হোমে ফিরুন
+          Back to home
         </Link>
       </p>
     );
@@ -40,7 +40,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <Image src={x.image} alt={x.title} fill priority sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
           {x.discountPrice && (
             <span className="absolute left-4 top-4 bg-[#EF4444] text-white text-sm font-extrabold rounded-full px-3 py-1">
-              -{Math.round((1 - x.discountPrice / x.price) * 100)}% ছাড়
+              -{Math.round((1 - x.discountPrice / x.price) * 100)}% off
             </span>
           )}
         </div>
@@ -49,11 +49,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <p className="text-zinc-400 mt-1">{x.bn}</p>
           <p className="mt-3 text-sm">
             <span className="text-amber-400">★ {x.rating}</span>{" "}
-            <span className="text-zinc-500">• স্টক {x.stock}টি</span>
+            <span className="text-zinc-500">• Stock: {x.stock}</span>
             {x.warrantyMonths > 0 && (
               <span className="text-[#10B981]">
                 {" "}
-                • 🛡 {x.warrantyMonths} মাস ওয়ারেন্টি (Vault-এ ট্র্যাক হবে)
+                • 🛡 {x.warrantyMonths}-month warranty (tracked in Vault)
               </span>
             )}
           </p>
@@ -92,15 +92,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             </button>
           </div>
           <p className="text-xs text-zinc-500 mt-4">
-            💳 bKash • Nagad • Rocket • Stripe Card • Cash on Delivery — পেমেন্টের পর ডিজিটাল মেমো ও
-            ওয়ারেন্টি Vault-এ যোগ হবে।
+            💳 bKash • Nagad • Rocket • Stripe Card • Cash on Delivery — after payment, your digital memo and
+            warranty will be added to Vault.
           </p>
         </div>
       </div>
       <ProductReviews productId={x.id} />
       {related.length > 0 && (
         <>
-          <h2 className="text-xl font-extrabold mt-14 mb-4">সম্পর্কিত পণ্য</h2>
+          <h2 className="text-xl font-extrabold mt-14 mb-4">Related Products</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
             {related.map((r) => (
               <ProductCard key={r.id} x={r} />

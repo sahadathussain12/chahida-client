@@ -28,9 +28,9 @@ const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
 const GOOGLE_ERRORS: Record<string, string> = {
   google_not_configured:
-    "Google login এখনো setup হয়নি — server/client env-এ Google Client ID বসাতে হবে।",
-  google_cancelled: "Google login বাতিল করা হয়েছে।",
-  google_failed: "Google login হয়নি, আবার চেষ্টা করুন।",
+    "Google login is not set up yet — add the Google Client ID to the server/client env.",
+  google_cancelled: "Google login was cancelled.",
+  google_failed: "Google login failed, please try again.",
 };
 
 // Official multicolour Google "G".
@@ -125,7 +125,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       login(data.token, data.user);
       // Success animation first, then navigate.
       setSuccess(true);
-      toast.success(mode === "register" ? "Account তৈরি হয়েছে! স্বাগতম 🎉" : "Login হয়েছে! স্বাগতম 🎉");
+      toast.success(mode === "register" ? "Account created! Welcome 🎉" : "Logged in! Welcome 🎉");
       const target =
         nextPath ||
         (data.user.role === "ADMIN"
@@ -138,7 +138,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setShake((s) => s + 1);
       toast.error(
         err instanceof TypeError
-          ? "Server চলছে না — আগে chahida-server চালু করুন (npm run dev)"
+          ? "The server is not running — start chahida-server first (npm run dev)"
           : err instanceof Error
             ? err.message
             : "Something went wrong",
@@ -148,9 +148,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   const features = [
-    { Icon: FiShoppingBag, text: "৮ ক্যাটাগরির পণ্য এক জায়গায়" },
-    { Icon: FiTruck, text: "সারাদেশে Cash on Delivery" },
-    { Icon: FiShield, text: "Digital Warranty Vault — মেমো হারাবে না" },
+    { Icon: FiShoppingBag, text: "Products in 8 categories, all in one place" },
+    { Icon: FiTruck, text: "Cash on Delivery nationwide" },
+    { Icon: FiShield, text: "Digital Warranty Vault — never lose a memo" },
   ];
 
   return (
@@ -174,14 +174,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <FloatShape className="right-10 top-1/2 h-8 w-8 border-2 border-white/40" delay={0.4} duration={6} />
           <motion.div variants={container} initial="hidden" animate="show" className="relative">
             <motion.p variants={item} className="text-3xl font-extrabold tracking-tight">
-              চাহিদা <span className="text-amber-200">Chahida</span>
+              <span className="text-amber-200">Chahida</span>
             </motion.p>
             <motion.p variants={item} className="mt-2 text-sm leading-relaxed text-violet-100">
-              প্রতিদিনের চাহিদা, এক ঠিকানায়।
+              Your daily needs, one address.
               <br />
               {mode === "register"
-                ? "এক মিনিটে account খুলুন, কেনাকাটা শুরু করুন।"
-                : "আবার স্বাগতম! Login করে কেনাকাটা চালিয়ে যান।"}
+                ? "Create your account in a minute and start shopping."
+                : "Welcome back! Log in and keep shopping."}
             </motion.p>
             <div className="mt-7 hidden space-y-3.5 md:block">
               {features.map(({ Icon, text }) => (
@@ -240,9 +240,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   transition={{ delay: 0.25 }}
                   className="text-xl font-extrabold text-zinc-900"
                 >
-                  {mode === "register" ? "Account তৈরি হয়েছে! 🎉" : "Login হয়েছে! 🎉"}
+                  {mode === "register" ? "Account created! 🎉" : "Logged in! 🎉"}
                 </motion.p>
-                <Spinner size="sm" label="নিয়ে যাচ্ছি…" />
+                <Spinner size="sm" label="Taking you there…" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -254,12 +254,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           >
             <motion.div variants={container} initial="hidden" animate="show">
               <motion.h1 variants={item} className="text-2xl font-extrabold text-zinc-900 sm:text-[1.7rem]">
-                {mode === "register" ? "Account তৈরি করুন" : "Login করুন"}
+                {mode === "register" ? "Create your account" : "Log in"}
               </motion.h1>
               <motion.p variants={item} className="mt-1 text-sm text-zinc-500">
                 {mode === "register"
-                  ? "নিচের তথ্য দিয়ে শুরু করুন — একদম ফ্রি।"
-                  : "Email আর password দিয়ে ঢুকুন।"}
+                  ? "Get started with the details below — completely free."
+                  : "Log in with your email and password."}
               </motion.p>
 
               <motion.div variants={item}>
@@ -275,18 +275,18 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                     className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-white py-3.5 text-sm font-semibold text-zinc-800 shadow-sm transition-shadow hover:shadow-md hover:shadow-violet-100"
                   >
                     {googleBusy ? <Spinner size="sm" /> : <GoogleIcon />}{" "}
-                    {googleBusy ? "Google-এ যাচ্ছে…" : "Continue with Google"}
+                    {googleBusy ? "Redirecting to Google…" : "Continue with Google"}
                   </motion.a>
                 ) : (
                   <button
                     type="button"
                     disabled
-                    title="Google login setup বাকি — NEXT_PUBLIC_GOOGLE_CLIENT_ID বসালে চালু হবে"
+                    title="Google login setup pending — add NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable it"
                     className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-zinc-50 py-3.5 text-sm font-semibold text-zinc-500"
                   >
                     <GoogleIcon /> Continue with Google
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">
-                      demo — setup বাকি
+                      demo — setup pending
                     </span>
                   </button>
                 )}
@@ -302,7 +302,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </motion.div>
 
               <motion.div variants={item} className="my-5 flex items-center gap-3 text-xs font-medium text-zinc-400">
-                <span className="flex-1 border-t border-zinc-200" /> অথবা email দিয়ে{" "}
+                <span className="flex-1 border-t border-zinc-200" /> or with email{" "}
                 <span className="flex-1 border-t border-zinc-200" />
               </motion.div>
 
@@ -311,7 +311,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <>
                     <motion.div variants={item} className={inputWrap}>
                       <FiUser className="shrink-0 text-zinc-400 transition-colors group-focus-within:text-[#7C3AED]" size={18} />
-                      <input className={inputCls} placeholder="আপনার নাম" value={form.name} onChange={set("name")} required />
+                      <input className={inputCls} placeholder="Your name" value={form.name} onChange={set("name")} required />
                     </motion.div>
                     <motion.div variants={item} className={inputWrap}>
                       <FiPhone className="shrink-0 text-zinc-400 transition-colors group-focus-within:text-[#7C3AED]" size={18} />
@@ -319,8 +319,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                     </motion.div>
                     <motion.div variants={item} className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
                       {[
-                        { value: "CUSTOMER", label: "Customer", sub: "কেনাকাটা করব", emoji: "🛒" },
-                        { value: "SELLER", label: "Seller", sub: "পণ্য বিক্রি করব", emoji: "🏪" },
+                        { value: "CUSTOMER", label: "Customer", sub: "I want to shop", emoji: "🛒" },
+                        { value: "SELLER", label: "Seller", sub: "I want to sell products", emoji: "🏪" },
                       ].map((r) => (
                         <motion.button
                           key={r.value}
@@ -360,7 +360,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <input
                     className={inputCls}
                     type={showPassword ? "text" : "password"}
-                    placeholder="Password (কমপক্ষে ৬ অক্ষর)"
+                    placeholder="Password (at least 6 characters)"
                     value={form.password}
                     onChange={set("password")}
                     required
@@ -369,7 +369,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? "Password লুকান" : "Password দেখুন"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="shrink-0 rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-violet-50 hover:text-[#7C3AED]"
                   >
                     {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
@@ -384,34 +384,34 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 >
                   {busy ? (
                     <span className="inline-flex items-center gap-2">
-                      <ButtonSpinner /> অপেক্ষা করুন…
+                      <ButtonSpinner /> Please wait…
                     </span>
                   ) : mode === "register" ? (
-                    "Register করুন ✨"
+                    "Register ✨"
                   ) : (
-                    "Login করুন ✨"
+                    "Log in ✨"
                   )}
                 </motion.button>
               </form>
               <motion.p variants={item} className="mt-5 text-center text-sm text-zinc-500">
                 {mode === "register" ? (
                   <>
-                    আগেই account আছে?{" "}
+                    Already have an account?{" "}
                     <Link
                       href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}
                       className="font-bold text-[#7C3AED] transition-colors hover:text-[#D97706]"
                     >
-                      Login করুন
+                      Log in
                     </Link>
                   </>
                 ) : (
                   <>
-                    নতুন এখানে?{" "}
+                    New here?{" "}
                     <Link
                       href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}
                       className="font-bold text-[#7C3AED] transition-colors hover:text-[#D97706]"
                     >
-                      Account তৈরি করুন
+                      Create an account
                     </Link>
                   </>
                 )}

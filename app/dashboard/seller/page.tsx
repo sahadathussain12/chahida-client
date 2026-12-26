@@ -62,7 +62,7 @@ export default function SellerDashboard() {
       setProducts(productData.products || []);
       setStats({ ...emptyStats, ...(statsData.stats || {}) });
     } catch {
-      toast.error("Seller data লোড হয়নি — server চলছে কিনা দেখুন");
+      toast.error("Seller data failed to load — check if the server is running");
     } finally {
       setLoading(false);
     }
@@ -89,10 +89,10 @@ export default function SellerDashboard() {
       });
       setProducts((current) => [data.product, ...current]);
       setForm(emptyForm);
-      toast.success("Product যোগ হয়েছে ✓");
+      toast.success("Product added ✓");
       load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Product যোগ করা যায়নি");
+      toast.error(error instanceof Error ? error.message : "Could not add the product");
     } finally {
       setBusy(false);
     }
@@ -128,32 +128,32 @@ export default function SellerDashboard() {
         current.map((item) => (item.id === product.id ? data.product : item)),
       );
       setEditingId(null);
-      toast.success("Product update হয়েছে ✓");
+      toast.success("Product updated ✓");
       load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Product update করা যায়নি");
+      toast.error(error instanceof Error ? error.message : "Could not update the product");
     } finally {
       setBusy(false);
     }
   }
 
   async function removeProduct(product: Product) {
-    if (!confirm(`"${product.title}" delete করবেন?`)) return;
+    if (!confirm(`Delete "${product.title}"?`)) return;
     setBusy(true);
     try {
       await apiFetch(`/api/products/${product.id}`, { method: "DELETE" });
       setProducts((current) => current.filter((item) => item.id !== product.id));
-      toast.success("Product delete হয়েছে ✓");
+      toast.success("Product deleted ✓");
       load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Product delete করা যায়নি");
+      toast.error(error instanceof Error ? error.message : "Could not delete the product");
     } finally {
       setBusy(false);
     }
   }
 
   if (!ready) {
-    return <PageSpinner label="Seller dashboard লোড হচ্ছে…" />;
+    return <PageSpinner label="Loading seller dashboard…" />;
   }
 
   if (!user) {
@@ -161,7 +161,7 @@ export default function SellerDashboard() {
       <div className="max-w-xl mx-auto px-4 py-14 text-center">
         <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-8">
           <h1 className="text-2xl font-extrabold">Seller Dashboard 🏪</h1>
-          <p className="text-zinc-400 mt-2">পণ্য যোগ করতে আগে Seller account দিয়ে login করুন।</p>
+          <p className="text-zinc-400 mt-2">Log in with a Seller account first to add products.</p>
           <div className="flex justify-center gap-3 mt-6">
             <Link href="/login" className="rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
               Login
@@ -179,9 +179,9 @@ export default function SellerDashboard() {
     return (
       <div className="max-w-xl mx-auto px-4 py-14 text-center">
         <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-8">
-          <h1 className="text-2xl font-extrabold">Seller account লাগবে 🏪</h1>
+          <h1 className="text-2xl font-extrabold">Seller account required 🏪</h1>
           <p className="text-zinc-400 mt-2">
-            আপনার বর্তমান account Customer। পণ্য বিক্রি করতে Seller হিসেবে নতুন account তৈরি করুন।
+            Your current account is a Customer account. Create a new account as a Seller to sell products.
           </p>
           <Link href="/register" className="inline-block mt-6 rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
             Seller Register
@@ -192,11 +192,11 @@ export default function SellerDashboard() {
   }
 
   const cards = [
-    ["📦 আমার Product", stats.productCount],
-    ["🧺 মোট Stock", stats.totalStock],
+    ["📦 My Products", stats.productCount],
+    ["🧺 Total Stock", stats.totalStock],
     ["⚠️ Low Stock", stats.lowStockCount],
     ["🛒 Order", stats.orderCount],
-    ["✅ বিক্রি হয়েছে", `${stats.unitsSold} pcs`],
+    ["✅ Sold", `${stats.unitsSold} pcs`],
     ["💰 Revenue Estimate", fmt(stats.revenueEstimate)],
     ["💳 Paid Revenue", fmt(stats.paidRevenue)],
   ];
@@ -208,11 +208,11 @@ export default function SellerDashboard() {
           <h1 className="text-3xl font-extrabold">Seller Dashboard 🏪</h1>
           <p className="text-zinc-500 text-sm mt-1">
             {user.name} · {user.role}
-            {user.role === "ADMIN" ? " · সব seller-এর product দেখা যাচ্ছে" : " · শুধু আপনার product"}
+            {user.role === "ADMIN" ? " · showing products from all sellers" : " · only your products"}
           </p>
         </div>
         <button onClick={load} disabled={loading} className="rounded-xl bg-zinc-100 px-4 py-2 text-sm font-bold disabled:opacity-60 inline-flex items-center gap-2">
-          {loading ? <><Spinner size="sm" /> লোড হচ্ছে…</> : "↻ Refresh"}
+          {loading ? <><Spinner size="sm" /> Loading…</> : "↻ Refresh"}
         </button>
       </div>
 
@@ -227,7 +227,7 @@ export default function SellerDashboard() {
 
       <div className="grid lg:grid-cols-[380px_1fr] gap-6 mt-10 items-start">
         <form onSubmit={addProduct} className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-5 space-y-3">
-          <h2 className="text-xl font-extrabold">নতুন Product যোগ করুন</h2>
+          <h2 className="text-xl font-extrabold">Add a New Product</h2>
           <input
             className={inputCls}
             placeholder="Product title"
@@ -276,7 +276,7 @@ export default function SellerDashboard() {
             onChange={(e) => setForm({ ...form, image: e.target.value })}
           />
           <label className="block text-sm text-zinc-400">
-            Warranty (মাস)
+            Warranty (months)
             <input
               className={`${inputCls} mt-1`}
               type="number"
@@ -290,20 +290,20 @@ export default function SellerDashboard() {
             disabled={busy}
             className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706] disabled:opacity-60"
           >
-            {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> অপেক্ষা করুন…</span> : "+ Product যোগ করুন"}
+            {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> Please wait…</span> : "+ Add Product"}
           </button>
         </form>
 
         <section>
           <h2 className="text-xl font-extrabold mb-3">
-            {user.role === "ADMIN" ? "সব Product" : "আমার Product"} ({products.length})
+            {user.role === "ADMIN" ? "All Products" : "My Products"} ({products.length})
           </h2>
           <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl divide-y divide-zinc-200 overflow-hidden">
             {loading && (
-              <p className="p-5"><Spinner label="Product লোড হচ্ছে…" /></p>
+              <p className="p-5"><Spinner label="Loading products…" /></p>
             )}
             {!loading && products.length === 0 && (
-              <p className="p-5 text-zinc-500 text-sm">এখনো কোনো product নেই — বাম পাশের form দিয়ে প্রথম product যোগ করুন।</p>
+              <p className="p-5 text-zinc-500 text-sm">No products yet — add your first product using the form on the left.</p>
             )}
             {products.map((product) => (
               <div key={product.id} className="p-4 text-sm">
@@ -324,8 +324,8 @@ export default function SellerDashboard() {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold truncate">{product.title}</p>
                     <p className="text-xs text-zinc-500">
-                      {product.sellerName} · স্টক {product.stock}
-                      {product.warrantyMonths ? ` · warranty ${product.warrantyMonths} মাস` : ""}
+                      {product.sellerName} · Stock {product.stock}
+                      {product.warrantyMonths ? ` · warranty ${product.warrantyMonths} months` : ""}
                     </p>
                   </div>
                   <span className="text-[#D97706] font-bold">{fmt(product.discountPrice ?? product.price)}</span>
@@ -357,7 +357,7 @@ export default function SellerDashboard() {
                     <input className={inputCls} type="number" min="0" max="120" value={editForm.warrantyMonths} onChange={(e) => setEditForm({ ...editForm, warrantyMonths: e.target.value })} placeholder="Warranty months" />
                     <div className="flex gap-2 sm:col-span-2">
                       <button onClick={() => saveEdit(product)} disabled={busy} className="px-4 py-2 rounded-lg bg-[#7C3AED] font-bold disabled:opacity-60 inline-flex items-center gap-2">
-                        {busy ? <><ButtonSpinner /> Save হচ্ছে…</> : "Save"}
+                        {busy ? <><ButtonSpinner /> Saving…</> : "Save"}
                       </button>
                       <button onClick={() => setEditingId(null)} className="px-4 py-2 rounded-lg bg-zinc-100">
                         Cancel

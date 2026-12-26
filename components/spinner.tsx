@@ -20,7 +20,7 @@ export function Spinner({
   return (
     <span
       role="status"
-      aria-label={label || "লোড হচ্ছে"}
+      aria-label={label || "Loading"}
       className={`inline-flex items-center gap-2.5 ${className}`}
     >
       <span
@@ -33,7 +33,7 @@ export function Spinner({
 }
 
 // Full-page / section loading state (route loading.tsx + data fetch).
-export function PageSpinner({ label = "লোড হচ্ছে…" }: { label?: string }) {
+export function PageSpinner({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 py-16">
       <Spinner size="lg" />

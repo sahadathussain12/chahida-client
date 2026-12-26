@@ -17,7 +17,7 @@ export default function Admin() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login?next=/dashboard/admin");
-    else if (!isAdmin) { toast.error("এই পেজ শুধু Admin-এর জন্য"); router.replace("/"); }
+    else if (!isAdmin) { toast.error("This page is for Admins only"); router.replace("/"); }
   }, [ready, user, isAdmin, router]);
   const { orders: localOrders, updateOrder } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
@@ -82,7 +82,7 @@ export default function Admin() {
     }
   };
   const deleteProduct = async (x: Product) => {
-    if (!confirm(`"${x.title}" delete করবেন?`)) return;
+    if (!confirm(`Delete "${x.title}"?`)) return;
     setBusy("del-" + x.id);
     setProducts((ps) => ps.filter((p) => p.id !== x.id));
     try {
@@ -106,7 +106,7 @@ export default function Admin() {
   }, []);
   const addCoupon = async () => {
     const code = couponDraft.code.trim().toUpperCase();
-    if (!code) return toast.error("Coupon code লিখুন");
+    if (!code) return toast.error("Enter a coupon code");
     const coupon: Coupon = {
       code,
       type: couponDraft.type as Coupon["type"],
@@ -121,13 +121,13 @@ export default function Admin() {
       await apiFetch("/api/coupons", { method: "POST", body: JSON.stringify(coupon) });
       toast.success("Coupon added ✓ (server)");
     } catch {
-      toast.success("Coupon added ✓ (local preview — admin login + server লাগবে save করতে)");
+      toast.success("Coupon added ✓ (local preview — admin login + server needed to save)");
     } finally {
       setBusy(null);
     }
   };
   const deleteCoupon = async (code: string) => {
-    if (!confirm(`Coupon "${code}" delete করবেন?`)) return;
+    if (!confirm(`Delete coupon "${code}"?`)) return;
     setBusy("del-coupon-" + code);
     setCoupons((cs) => cs.filter((c) => c.code !== code));
     try {
@@ -140,7 +140,7 @@ export default function Admin() {
     }
   };
   const addZone = async () => {
-    if (!zoneDraft.name.trim()) return toast.error("Zone-এর নাম লিখুন");
+    if (!zoneDraft.name.trim()) return toast.error("Enter a zone name");
     const zone: DeliveryZone = {
       id: "zone-" + Date.now(),
       name: zoneDraft.name.trim(),
@@ -155,13 +155,13 @@ export default function Admin() {
       if (d.zone) setZones((zs) => zs.map((z) => (z.id === zone.id ? d.zone : z)));
       toast.success("Zone added ✓ (server)");
     } catch {
-      toast.success("Zone added ✓ (local preview — admin login + server লাগবে save করতে)");
+      toast.success("Zone added ✓ (local preview — admin login + server needed to save)");
     } finally {
       setBusy(null);
     }
   };
   const deleteZone = async (z: DeliveryZone) => {
-    if (!confirm(`Zone "${z.name}" delete করবেন?`)) return;
+    if (!confirm(`Delete zone "${z.name}"?`)) return;
     setBusy("del-zone-" + z.id);
     setZones((zs) => zs.filter((x) => x.id !== z.id));
     try {
@@ -189,21 +189,21 @@ export default function Admin() {
   const low = products.filter((x) => x.stock < 20);
   const warranties = orders.flatMap((o) => o.items.filter((i) => i.warrantyMonths > 0)).length;
   const kpis = [
-    ["💰 মোট আয় (PAID)", fmt(revenue)],
-    ["📦 মোট অর্ডার", orders.length],
+    ["💰 Total revenue (PAID)", fmt(revenue)],
+    ["📦 Total orders", orders.length],
     ["✅ Paid", orders.filter((o) => o.paymentStatus === "PAID").length],
     ["⏳ Pending/Unpaid", orders.filter((o) => o.paymentStatus === "UNPAID").length],
     ["⚠️ Low Stock", low.length],
     ["🛡 Active Warranty", warranties],
   ];
-  if (!ready || !isAdmin) return <PageSpinner label="Admin যাচাই হচ্ছে…" />;
+  if (!ready || !isAdmin) return <PageSpinner label="Verifying admin…" />;
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Admin Command Center 🎛</h1>
       <p className="text-zinc-500 text-sm mt-1">
-        Preview ডেটা (browser localStorage + seed)। MongoDB URI বসালে live ডেটা আসবে।
+        Preview data (browser localStorage + seed). Add the MongoDB URI to load live data.
       </p>
-      {loading && <p className="mt-4"><Spinner label="Server থেকে order ও analytics লোড হচ্ছে…" /></p>}
+      {loading && <p className="mt-4"><Spinner label="Loading orders and analytics from server…" /></p>}
       {analytics && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
           {[["Server Order", analytics.orderCount], ["Revenue", fmt(analytics.revenue)], ["Paid Revenue", fmt(analytics.paidRevenue)], ["User", analytics.userCount]].map(([label, v]) => (
@@ -241,7 +241,7 @@ export default function Admin() {
             {orders.length === 0 && (
               <tr>
                 <td colSpan={6} className="p-4 text-zinc-500">
-                  কোনো অর্ডার নেই — checkout করে দেখুন।
+                  No orders yet — try checking out.
                 </td>
               </tr>
             )}
@@ -288,7 +288,7 @@ export default function Admin() {
                   <span className="flex-1">{x.title}</span>
                   <span className="text-[#D97706] font-bold">{fmt(x.discountPrice ?? x.price)}</span>
                   <span className={x.stock < 20 ? "text-[#F59E0B] font-bold" : "text-zinc-500"}>
-                    স্টক {x.stock}
+                    Stock {x.stock}
                   </span>
                   <button onClick={() => startEdit(x)} className="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200" title="Edit">✏️ Edit</button>
                   <button onClick={() => deleteProduct(x)} disabled={busy === "del-" + x.id} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60" title="Delete">{busy === "del-" + x.id ? <Spinner size="sm" /> : "🗑 Delete"}</button>
@@ -313,7 +313,7 @@ export default function Admin() {
           <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl divide-y divide-zinc-200 max-h-96 overflow-auto">
             {logs.length === 0 && (
               <p className="p-4 text-zinc-500 text-sm">
-                অর্ডার হলে এখানে sync log আসবে। Env না থাকলে SKIPPED দেখাবে।
+                Sync logs will appear here when orders come in. Without env vars, it will show SKIPPED.
               </p>
             )}
             {logs.map((l) => (
@@ -325,7 +325,7 @@ export default function Admin() {
             ))}
           </div>
           <p className="text-xs text-zinc-500 mt-3">
-            ⚠️ Low stock: {low.map((x) => x.title).join(", ") || "নেই"}
+            ⚠️ Low stock: {low.map((x) => x.title).join(", ") || "none"}
           </p>
         </div>
       </div>
@@ -337,8 +337,8 @@ export default function Admin() {
             <div className="flex flex-wrap gap-2">
               <input value={couponDraft.code} onChange={(e) => setCouponDraft({ ...couponDraft, code: e.target.value.toUpperCase() })} className="flex-1 min-w-32 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm uppercase" placeholder="CODE" />
               <select value={couponDraft.type} onChange={(e) => setCouponDraft({ ...couponDraft, type: e.target.value })} className="bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm">
-                <option value="PERCENT">% ছাড়</option>
-                <option value="FLAT">৳ ছাড়</option>
+                <option value="PERCENT">% off</option>
+                <option value="FLAT">৳ off</option>
                 <option value="FREE_DELIVERY">Free delivery</option>
               </select>
               <input type="number" value={couponDraft.value} onChange={(e) => setCouponDraft({ ...couponDraft, value: Number(e.target.value) })} className="w-20 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Value" />
@@ -350,7 +350,7 @@ export default function Admin() {
                 <div key={c.code} className="py-2.5 text-sm flex items-center gap-3">
                   <span className="font-bold mono">{c.code}</span>
                   <span className="text-zinc-400">
-                    {c.type === "PERCENT" ? `${c.value}% ছাড়` : c.type === "FLAT" ? `${fmt(c.value)} ছাড়` : "Free delivery"}
+                    {c.type === "PERCENT" ? `${c.value}% off` : c.type === "FLAT" ? `${fmt(c.value)} off` : "Free delivery"}
                     {c.minOrder ? ` · min ${fmt(c.minOrder)}` : ""}
                     {c.active ? "" : " · inactive"}
                   </span>

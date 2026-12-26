@@ -10,7 +10,7 @@ import { ButtonSpinner } from "./spinner";
 import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX, FiZap, FiCheck } from "react-icons/fi";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Chahida Sahay chat — talks like a real chat:
+// Chahida Assistant chat — talks like a real chat:
 //  • typing indicator, conversation memory (history sent to the server)
 //  • server brain first (LLM when AI_API_KEY is set), local brain as fallback
 //  • 🎙️ voice input (browser SpeechRecognition, bn-BD) — no key needed
@@ -31,9 +31,11 @@ function BotAvatar({ size = "md" }: { size?: "sm" | "md" }) {
 }
 const timeOf = (at?: number) => at ? new Date(at).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : "";
 
+// Bot replies stay in Bangla (main replies live in lib/agent.ts); the hardcoded
+// bot messages in this file use \u escapes so the UI chrome stays English-only.
 const WELCOME: Msg = {
   from: "bot",
-  text: "আসসালামু আলাইকুম! 😊 আমি চাহিদা সহায়। বাংলা বা Banglish-এ লিখুন, আমি বাংলাতেই উত্তর দেব। চাইলে 🎙️ মাইক চেপে মুখে বলুন। আজ কী খুঁজছেন?",
+  text: "\u0986\u09b8\u09b8\u09be\u09b2\u09be\u09ae\u09c1 \u0986\u09b2\u09be\u0987\u0995\u09c1\u09ae! 😊 \u0986\u09ae\u09bf \u099a\u09be\u09b9\u09bf\u09a6\u09be \u09b8\u09b9\u09be\u09af\u09bc। \u09ac\u09be\u0982\u09b2\u09be \u09ac\u09be Banglish-\u098f \u09b2\u09bf\u0996\u09c1\u09a8, \u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09a4\u09c7\u0987 \u0989\u09a4\u09cd\u09a4\u09b0 \u09a6\u09c7\u09ac। \u099a\u09be\u0987\u09b2\u09c7 🎙️ \u09ae\u09be\u0987\u0995 \u099a\u09c7\u09aa\u09c7 \u09ae\u09c1\u0996\u09c7 \u09ac\u09b2\u09c1\u09a8। \u0986\u099c \u0995\u09c0 \u0996\u09c1\u0981\u099c\u099b\u09c7\u09a8?",
   chips: QUICK_CHIPS,
 };
 
@@ -74,7 +76,7 @@ async function browserSpeak(text: string, onEnd?: () => void): Promise<boolean> 
   if (typeof window === "undefined" || !("speechSynthesis" in window)) { onEnd?.(); return false; }
   const clean = text
     .replace(/[•🤖😊🎁🎉👋🎙️🔊]/gu, "")
-    .replace(/৳/g, "টাকা ")
+    .replace(/৳/g, "\u099f\u09be\u0995\u09be ")
     .replace(/\n+/g, ". ")
     .trim();
   const voices = await loadVoices();
@@ -202,7 +204,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       clearTimeout(timer);
       if (res.ok) reply = await res.json();
     } catch { reply = null; }
-    if (reply?.text && !/[ঀ-৿]/.test(reply.text)) reply = null; // bot always speaks Bangla
+    if (reply?.text && !/[\u0980-\u09ff]/.test(reply.text)) reply = null; // bot always speaks Bangla
     if (!reply?.text) reply = agentReply(text, orders, history);
     return reply;
   };
@@ -241,7 +243,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
   const callListen = () => {
     if (!callRef.current || mutedRef.current) return;
     const Recognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!Recognition) { endCall("এই ব্রাউজারে কল সাপোর্ট করে না। Chrome ব্যবহার করুন।"); return; }
+    if (!Recognition) { endCall("\u098f\u0987 \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u0995\u09b2 \u09b8\u09be\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c7 \u09a8\u09be। Chrome \u09ac\u09cd\u09af\u09ac\u09b9\u09be\u09b0 \u0995\u09b0\u09c1\u09a8।"); return; }
     const rec = new Recognition();
     recognitionRef.current = rec;
     rec.lang = "bn-BD";
@@ -249,7 +251,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     rec.continuous = false;
     let got = false;
     setCallStatus("listening");
-    setCallCaption("শুনছি… বলুন");
+    setCallCaption("Listening… speak");
     rec.onresult = (e: any) => {
       const last = e.results[e.results.length - 1];
       const transcript = last[0].transcript.trim();
@@ -259,7 +261,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     rec.onerror = (e: any) => {
       if (!callRef.current) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed")
-        endCall("মাইকের অনুমতি পাইনি। Chrome-এ মাইক Allow করে আবার কল করুন।");
+        endCall("\u09ae\u09be\u0987\u0995\u09c7\u09b0 \u0985\u09a8\u09c1\u09ae\u09a4\u09bf \u09aa\u09be\u0987\u09a8\u09bf। Chrome-\u098f \u09ae\u09be\u0987\u0995 Allow \u0995\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u0995\u09b2 \u0995\u09b0\u09c1\u09a8।");
       // no-speech / aborted → onend re-listens
     };
     rec.onend = () => {
@@ -273,7 +275,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     const history = historyOf(msgsRef.current);
     setMsgs((m) => [...m, { from: "user", text, at: Date.now() }]);
     setCallStatus("thinking");
-    setCallCaption("ভাবছি…");
+    setCallCaption("Thinking…");
     const reply = await getReply(text, history);
     if (!callRef.current) return;
     setMsgs((m) => [...m, { from: "bot", text: reply.text, products: reply.products, chips: reply.chips }]);
@@ -281,13 +283,13 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     setCallCaption(reply.text);
     await speakAndWait(reply.text);
     if (callRef.current && !mutedRef.current) callListen();
-    else if (callRef.current) { setCallStatus("listening"); setCallCaption("Mute করা আছে"); }
+    else if (callRef.current) { setCallStatus("listening"); setCallCaption("Muted"); }
   };
 
   const startCall = async () => {
     const Recognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!Recognition) {
-      setMsgs((m) => [...m, { from: "bot", text: "দুঃখিত, এই ব্রাউজারে ভয়েস কল সাপোর্ট করে না। Chrome ব্রাউজারে খুলুন — কল, মাইক সব চলবে।" }]);
+      setMsgs((m) => [...m, { from: "bot", text: "\u09a6\u09c1\u0983\u0996\u09bf\u09a4, \u098f\u0987 \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u09ad\u09af\u09bc\u09c7\u09b8 \u0995\u09b2 \u09b8\u09be\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c7 \u09a8\u09be। Chrome \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u0996\u09c1\u09b2\u09c1\u09a8 — \u0995\u09b2, \u09ae\u09be\u0987\u0995 \u09b8\u09ac \u099a\u09b2\u09ac\u09c7।" }]);
       return;
     }
     callRef.current = true;
@@ -295,8 +297,8 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     setMuted(false);
     setCallSecs(0);
     setCallStatus("connecting");
-    setCallCaption("কল সংযোগ হচ্ছে…");
-    const greet = "আসসালামু আলাইকুম! আমি চাহিদা সহায়। বলুন, আজ কী খুঁজছেন?";
+    setCallCaption("Connecting call…");
+    const greet = "\u0986\u09b8\u09b8\u09be\u09b2\u09be\u09ae\u09c1 \u0986\u09b2\u09be\u0987\u0995\u09c1\u09ae! \u0986\u09ae\u09bf \u099a\u09be\u09b9\u09bf\u09a6\u09be \u09b8\u09b9\u09be\u09af\u09bc। \u09ac\u09b2\u09c1\u09a8, \u0986\u099c \u0995\u09c0 \u0996\u09c1\u0981\u099c\u099b\u09c7\u09a8?";
     setCallStatus("speaking");
     setCallCaption(greet);
     await speakAndWait(greet);
@@ -309,7 +311,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     try { recognitionRef.current?.stop?.(); } catch {}
     setCallStatus("idle");
     setListening(false);
-    setMsgs((m) => [...m, { from: "bot", text: note ?? "কল শেষ হলো। আবার কথা বলতে চাইলে কল বাটনে চাপ দিন, অথবা লিখুন। 😊" }]);
+    setMsgs((m) => [...m, { from: "bot", text: note ?? "\u0995\u09b2 \u09b6\u09c7\u09b7 \u09b9\u09b2\u09cb। \u0986\u09ac\u09be\u09b0 \u0995\u09a5\u09be \u09ac\u09b2\u09a4\u09c7 \u099a\u09be\u0987\u09b2\u09c7 \u0995\u09b2 \u09ac\u09be\u099f\u09a8\u09c7 \u099a\u09be\u09aa \u09a6\u09bf\u09a8, \u0985\u09a5\u09ac\u09be \u09b2\u09bf\u0996\u09c1\u09a8। 😊" }]);
   };
 
   const interruptCall = () => { // stop bot talking, listen to user right away
@@ -320,7 +322,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     const next = !muted;
     setMuted(next);
     mutedRef.current = next;
-    if (next) { try { recognitionRef.current?.stop?.(); } catch {} setCallCaption("Mute করা আছে"); }
+    if (next) { try { recognitionRef.current?.stop?.(); } catch {} setCallCaption("Muted"); }
     else if (callRef.current && callStatus !== "speaking") callListen();
   };
 
@@ -333,7 +335,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
         ...m,
         {
           from: "bot",
-          text: "দুঃখিত, এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করে না। Chrome ব্রাউজারে চেষ্টা করুন, অথবা লিখে পাঠান — আমি আছি। 😊",
+          text: "\u09a6\u09c1\u0983\u0996\u09bf\u09a4, \u098f\u0987 \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u09ad\u09af\u09bc\u09c7\u09b8 \u0987\u09a8\u09aa\u09c1\u099f \u09b8\u09be\u09aa\u09cb\u09b0\u09cd\u099f \u0995\u09b0\u09c7 \u09a8\u09be। Chrome \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09c1\u09a8, \u0985\u09a5\u09ac\u09be \u09b2\u09bf\u0996\u09c7 \u09aa\u09be\u09a0\u09be\u09a8 — \u0986\u09ae\u09bf \u0986\u099b\u09bf। 😊",
         },
       ]);
       return;
@@ -357,7 +359,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       } else if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         setMsgs((m) => [
           ...m,
-          { from: "bot", text: "মাইকের অনুমতি পাইনি। ব্রাউজারের address bar-এ মাইক Allow করে আবার চেষ্টা করুন। 🎙️" },
+          { from: "bot", text: "\u09ae\u09be\u0987\u0995\u09c7\u09b0 \u0985\u09a8\u09c1\u09ae\u09a4\u09bf \u09aa\u09be\u0987\u09a8\u09bf। \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7\u09b0 address bar-\u098f \u09ae\u09be\u0987\u0995 Allow \u0995\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09c1\u09a8। 🎙️" },
         ]);
       }
     };
@@ -384,13 +386,13 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
         <div className="relative flex items-center gap-3">
           <BotAvatar />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-extrabold leading-tight">চাহিদা সহায়</p>
+            <p className="truncate text-[15px] font-extrabold leading-tight">Chahida Assistant</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-white/90">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
-              {typing ? "টাইপ করছে…" : "Online — লিখুন বা মুখে বলুন"}
+              {typing ? "Typing…" : "Online — type or speak"}
             </p>
           </div>
-          <button onClick={startCall} title="ভয়েস কল" className="grid h-10 w-10 place-items-center rounded-full bg-emerald-400 text-emerald-950 shadow-lg shadow-emerald-900/20 transition hover:scale-105 active:scale-95">
+          <button onClick={startCall} title="Voice call" className="grid h-10 w-10 place-items-center rounded-full bg-emerald-400 text-emerald-950 shadow-lg shadow-emerald-900/20 transition hover:scale-105 active:scale-95">
             <FiPhone />
           </button>
           <button onClick={toggleAutoSpeak} title={autoSpeak ? "Auto voice off" : "Auto voice on"} className={`grid h-10 w-10 place-items-center rounded-full shadow-lg transition hover:scale-105 active:scale-95 ${autoSpeak ? "bg-white text-violet-700" : "bg-white/20 text-white backdrop-blur"}`}>
@@ -402,36 +404,36 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       {callStatus !== "idle" && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-gradient-to-b from-violet-100 via-white to-violet-50 px-6 py-8 text-center text-zinc-900">
           <div>
-            <p className="text-xs font-semibold text-violet-600">চাহিদা সহায় • ভয়েস কল</p>
+            <p className="text-xs font-semibold text-violet-600">Chahida Assistant • Voice Call</p>
             <p className="mt-1 font-mono text-sm">{String(Math.floor(callSecs/60)).padStart(2,"0")}:{String(callSecs%60).padStart(2,"0")}</p>
           </div>
           <div className="flex flex-col items-center gap-4">
             <div className={`grid h-28 w-28 place-items-center rounded-[36px] bg-gradient-to-br from-violet-600 to-amber-500 text-5xl shadow-2xl shadow-violet-600/30 ${callStatus==="listening" ? "animate-pulse ring-8 ring-emerald-400/30" : callStatus==="speaking" ? "animate-bounce ring-8 ring-violet-400/30" : ""}`}>🤖</div>
-            <p className="text-lg font-extrabold">চাহিদা সহায়</p>
-            <p className="text-sm font-semibold text-emerald-700">{muted ? "🔇 Mute করা" : callStatus==="connecting" ? "সংযোগ হচ্ছে…" : callStatus==="listening" ? "🎙️ শুনছি… বলুন" : callStatus==="thinking" ? "ভাবছি…" : "🔊 বলছি…"}</p>
+            <p className="text-lg font-extrabold">Chahida Assistant</p>
+            <p className="text-sm font-semibold text-emerald-700">{muted ? "🔇 Muted" : callStatus==="connecting" ? "Connecting…" : callStatus==="listening" ? "🎙️ Listening… speak" : callStatus==="thinking" ? "Thinking…" : "🔊 Speaking…"}</p>
             <p className="max-h-24 max-w-[280px] overflow-auto whitespace-pre-line text-xs leading-relaxed text-zinc-600">{callCaption}</p>
           </div>
           <div className="flex items-center gap-5">
             <button onClick={toggleMute} title={muted ? "Unmute" : "Mute"} className={`rounded-full p-4 shadow ${muted ? "bg-amber-400 text-black" : "bg-white text-zinc-700"}`}>{muted ? <FiMicOff size={20}/> : <FiMic size={20}/>}</button>
-            {callStatus==="speaking" && <button onClick={interruptCall} className="rounded-full bg-white px-4 py-3 text-xs font-semibold shadow">থামিয়ে আমি বলি</button>}
-            <button onClick={() => endCall()} title="কল শেষ করুন" className="rounded-full bg-red-500 p-4 text-white shadow-lg shadow-red-500/30 hover:bg-red-600"><FiPhoneOff size={22}/></button>
+            {callStatus==="speaking" && <button onClick={interruptCall} className="rounded-full bg-white px-4 py-3 text-xs font-semibold shadow">Stop — I will speak</button>}
+            <button onClick={() => endCall()} title="End call" className="rounded-full bg-red-500 p-4 text-white shadow-lg shadow-red-500/30 hover:bg-red-600"><FiPhoneOff size={22}/></button>
           </div>
         </div>
       )}
 
       {noBanglaVoice && (
         <div className="border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] leading-relaxed text-amber-900">
-          🔊 ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি। Chrome-এ খুলে <b>Bangla voice / Text-to-speech</b> চালু করুন। লেখা উত্তর বাংলাতেই থাকবে।
+          🔊 No Bangla voice found on this device. Open in Chrome and enable <b>Bangla voice / Text-to-speech</b>. Written replies will stay in Bangla.
         </div>
       )}
 
       {/* Messages */}
       <div ref={boxRef} className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,0.08),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(217,119,6,0.08),transparent_45%)] px-3.5 py-4 sm:px-4">
-        <p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-zinc-500 shadow-sm ring-1 ring-violet-100">আজ</p>
+        <p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-zinc-500 shadow-sm ring-1 ring-violet-100">Today</p>
         {msgs.map((m, i) => (
           <div key={i} className={`flex items-end gap-2 ${m.from === "user" ? "flex-row-reverse" : ""}`}>
             {m.from === "bot" ? <BotAvatar size="sm" /> : (
-              <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-2xl bg-zinc-900 text-[11px] font-bold text-white ring-2 ring-white">আপনি</span>
+              <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-2xl bg-zinc-900 text-[11px] font-bold text-white ring-2 ring-white">You</span>
             )}
             <div className={`max-w-[82%] sm:max-w-[76%] ${m.from === "user" ? "text-right" : ""}`}>
               <div className={`whitespace-pre-line px-4 py-3 text-left text-sm leading-relaxed shadow-sm ${
@@ -441,7 +443,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
               }`}>
                 {m.text}
                 {m.from === "bot" && (
-                  <button onClick={() => speakMsg(i, m.text)} title={speakingIdx === i ? "থামান" : "শুনুন"}
+                  <button onClick={() => speakMsg(i, m.text)} title={speakingIdx === i ? "Stop" : "Listen"}
                     className={`ml-2 inline-grid h-6 w-6 translate-y-1 place-items-center rounded-full transition ${speakingIdx === i ? "animate-pulse bg-amber-500 text-white" : "bg-violet-50 text-violet-700 hover:bg-violet-100"}`}>
                     <FiVolume2 size={12} />
                   </button>
@@ -472,7 +474,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
         ))}
 
         {typing && (
-          <div className="flex items-end gap-2" aria-label="চাহিদা সহায় টাইপ করছে">
+          <div className="flex items-end gap-2" aria-label="Chahida Assistant is typing">
             <BotAvatar size="sm" />
             <div className="flex items-center gap-1.5 rounded-[22px] rounded-bl-md bg-white px-4 py-3.5 shadow-sm ring-1 ring-violet-100">
               <span className="h-2 w-2 animate-bounce rounded-full bg-violet-500 [animation-delay:0ms]" />
@@ -496,19 +498,19 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       {/* Composer */}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-violet-100 bg-white/80 p-3 backdrop-blur">
         <div className="flex items-center gap-2 rounded-full bg-violet-50/80 p-1.5 ring-1 ring-violet-100 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-violet-400">
-          <button type="button" onClick={() => startListening()} title={listening ? "শোনা থামান" : "মুখে বলুন (বাংলা)"}
+          <button type="button" onClick={() => startListening()} title={listening ? "Stop listening" : "Speak (Bangla)"}
             className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-95 ${listening ? "animate-pulse bg-red-500 text-white" : "bg-white text-violet-700 shadow-sm hover:bg-violet-100"}`}>
             <FiMic />
           </button>
           <input value={input} onChange={(e) => setInput(e.target.value)}
-            placeholder={listening ? "শুনছি… বলুন 🎙️" : "বাংলা / Banglish-এ লিখুন…"}
+            placeholder={listening ? "Listening… speak 🎙️" : "Write in Bangla / Banglish…"}
             className="min-w-0 flex-1 bg-transparent px-1 text-sm text-zinc-900 outline-none placeholder:text-zinc-400" />
-          <button disabled={typing || !input.trim()} aria-label="পাঠান"
+          <button disabled={typing || !input.trim()} aria-label="Send"
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-amber-500 text-white shadow-lg shadow-violet-600/25 transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:shadow-none">
             {typing ? <ButtonSpinner /> : <FiSend className="-translate-x-px translate-y-px" />}
           </button>
         </div>
-        <p className="mt-2 flex items-center justify-center gap-1 text-center text-[10px] text-zinc-400"><FiCheck size={10}/> বাংলা/Banglish দুটোই বুঝি • Auto voice {autoSpeak ? "ON" : "OFF"}</p>
+        <p className="mt-2 flex items-center justify-center gap-1 text-center text-[10px] text-zinc-400"><FiCheck size={10}/> I understand both Bangla/Banglish • Auto voice {autoSpeak ? "ON" : "OFF"}</p>
       </form>
     </div>
   );
@@ -532,7 +534,7 @@ export function AgentWidget() {
           onClick={() => setOpen(true)}
           className="flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-700 to-amber-500 px-5 py-3.5 font-extrabold text-white shadow-2xl shadow-violet-600/40 ring-2 ring-white transition hover:scale-105 active:scale-95"
         >
-          🤖 চাহিদা সহায়
+          🤖 Chahida Assistant
         </button>
       )}
     </div>
