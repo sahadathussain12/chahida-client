@@ -63,12 +63,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem("chahida-wishlist", JSON.stringify(wishlist));
   }, [wishlist, ready]);
-  const toggleWish = (id: string) =>
-    setWishlist((w) => {
-      const has = w.includes(id);
-      toast.success(has ? "Removed from wishlist" : "Added to wishlist ❤️");
-      return has ? w.filter((x) => x !== id) : [...w, id];
-    });
+  const toggleWish = (id: string) => {
+    const has = wishlist.includes(id);
+    setWishlist(has ? wishlist.filter((x) => x !== id) : [...wishlist, id]);
+    toast.success(has ? "Removed from wishlist" : "Added to wishlist ❤️");
+  };
   const product = (id: string) => PRODUCTS.find((x) => x.id === id);
   const add = (id: string) => {
     setCart((c) => {
@@ -103,7 +102,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     notifs,
     notify,
     markRead: () => {
-      setNotifs((n) => { n.filter((x) => !x.read).forEach((x) => apiFetch(`/api/notifications/${x.id}/read`, { method: "PATCH" }).catch(() => {})); return n.map((x) => ({ ...x, read: true })); });
+      notifs.filter((x) => !x.read).forEach((x) => apiFetch(`/api/notifications/${x.id}/read`, { method: "PATCH" }).catch(() => {}));
+      setNotifs(notifs.map((x) => ({ ...x, read: true })));
     },
     cartTotal: cart.reduce((s, i) => s + (product(i.id) ? priceOf(product(i.id)!) * i.qty : 0), 0),
     cartCount: cart.reduce((s, i) => s + i.qty, 0),

@@ -174,11 +174,10 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
   }, [msgs, typing]);
 
   const toggleAutoSpeak = () => {
-    setAutoSpeak((v) => {
-      localStorage.setItem("chahida-auto-speak", v ? "0" : "1");
-      if (v) stopSpeaking();
-      return !v;
-    });
+    const next = !autoSpeak;
+    setAutoSpeak(next);
+    localStorage.setItem("chahida-auto-speak", next ? "1" : "0");
+    if (!next) stopSpeaking();
   };
 
   const speakMsg = (idx: number, text: string) => {
@@ -220,15 +219,12 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     setTyping(true);
     const reply = await getReply(text, history);
     setTyping(false);
-    setMsgs((m) => {
-      const next = [...m, { from: "bot" as const, at: Date.now(), text: reply.text, products: reply.products, chips: reply.chips }];
-      if (autoSpeak) {
-        const idx = next.length - 1;
-        setSpeakingIdx(idx);
-        speakText(reply.text, () => setSpeakingIdx(null)).then((ok) => setNoBanglaVoice(!ok));
-      }
-      return next;
-    });
+    const botIdx = msgs.length + 1; // user msg appended above, bot follows it
+    setMsgs((m) => [...m, { from: "bot" as const, at: Date.now(), text: reply.text, products: reply.products, chips: reply.chips }]);
+    if (autoSpeak) {
+      setSpeakingIdx(botIdx);
+      speakText(reply.text, () => setSpeakingIdx(null)).then((ok) => setNoBanglaVoice(!ok));
+    }
   };
 
   // ── 📞 Voice Call loop ────────────────────────────────────────────────────
