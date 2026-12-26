@@ -41,7 +41,9 @@ npm run dev
 ## Env (`.env.local`, নামগুলো `.env.example`-এ)
 - `NEXT_PUBLIC_API_URL` — backend ঠিকানা, default `http://localhost:5000`
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` — আসল নম্বর (88 দিয়ে); খালি থাকলে demo দেখাবে
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — Google login-এর জন্য (পরে setup)
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — Google login button চালু করতে (server-এ
+  `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`-ও লাগবে; খালি থাকলে button
+  disabled "setup বাকি" দেখাবে)
 
 ## Folders
 - `app/` — pages (home, product, checkout, orders, vault, assistant, login,
