@@ -127,6 +127,29 @@ export default function Checkout() {
     saveOrder(order);
     clearCart();
     notify("Order placed ✅", `${order.orderNumber} • ${fmt(total)} • ${form.method}`);
+    // Card payment: go to Stripe's hosted checkout page (test card 4242…).
+    if (form.method === "STRIPE") {
+      try {
+        const d = await apiFetch("/api/payments/stripe/create-session", {
+          method: "POST",
+          body: JSON.stringify({ orderNumber: order.orderNumber }),
+        });
+        if (d.url) {
+          toast.success("Redirecting to Stripe secure checkout 💳");
+          window.location.href = d.url;
+          return;
+        }
+        throw new Error("Stripe did not return a checkout link");
+      } catch (err) {
+        setBusy(false);
+        toast.error(
+          (err instanceof Error ? err.message : "Stripe checkout failed") +
+            " — order saved, use Pay Now from My Orders.",
+        );
+        router.push("/orders");
+        return;
+      }
+    }
     toast.success(
       form.method === "COD"
         ? "Order complete! Pay on delivery 💵"

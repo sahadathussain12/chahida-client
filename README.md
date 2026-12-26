@@ -42,8 +42,12 @@ npm run dev
 - `NEXT_PUBLIC_API_URL` — backend ঠিকানা, default `http://localhost:5000`
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` — আসল নম্বর (88 দিয়ে); খালি থাকলে demo দেখাবে
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — Google login button চালু করতে (server-এ
-  `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`-ও লাগবে; খালি থাকলে button
-  disabled "setup বাকি" দেখাবে)
+  একই ID `GOOGLE_CLIENT_ID` হিসেবে লাগবে, **secret লাগবে না**; Google Cloud
+  Console-এ Authorized JavaScript origin `http://localhost:3100` + deploy
+  domain যোগ করতে হবে; খালি থাকলে button disabled "setup বাকি" দেখাবে)
+- `NEXT_PUBLIC_SITE_URL` — নিজের domain (SEO/sitemap), local `http://localhost:3100`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe test card payment-এর জন্য
+  (`pk_test_...`; secret key server-এ থাকে, এখানে নয়)
 
 ## Folders
 - `app/` — pages (home, product, checkout, orders, vault, assistant, login,
@@ -52,3 +56,17 @@ npm run dev
   WhatsApp, chrome (nav/hamburger/bottom nav/cart drawer/footer)
 - `lib/` — `data.ts` seed catalog, `commerce.ts` coupon/zone,
   `agent.ts` assistant logic, `api.ts` server calls, `auth.ts` session
+
+## Deploy + SEO + analytics
+Deploy order (এই ক্রমে):
+1. আগে **chahida-server** deploy করো (Vercel/Render/Railway), live URL নাও।
+2. এই client Vercel-এ import করো; env-এ বসাও `NEXT_PUBLIC_API_URL`
+   (server-এর live URL), `NEXT_PUBLIC_SITE_URL` (client-এর live URL),
+   `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`,
+   `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — value গুলো Vercel-এর env box-এ
+   নিজে বসাও, chat/GitHub-এ নয়। Env বদলালে redeploy লাগবে।
+3. Server-এর `CLIENT_URL`-এ client-এর live domain বসিয়ে server redeploy।
+4. Google Cloud Console-এ Authorized JavaScript origin-এ client domain যোগ।
+5. Live site-এ test: home, login (email + Google), order (COD), admin।
+- SEO: `app/sitemap.ts`, `app/robots.ts`, OpenGraph metadata ready।
+- Admin analytics card server `/api/analytics` থেকে আসে (admin login লাগবে)।

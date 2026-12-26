@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PRODUCTS, CATEGORIES, priceOf } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { AnimatedHero } from "@/components/animated-hero";
+import { WhyChahida } from "@/components/why-chahida";
 export default function Home() {
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
@@ -112,6 +113,7 @@ export default function Home() {
           ))}
         </section>
       )}
+      <WhyChahida />
     </div>
   );
 }

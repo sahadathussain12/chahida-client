@@ -53,7 +53,26 @@ export default function Orders() {
   const [paying, setPaying] = useState<string | null>(null);
   const payNow = async (orderNumber: string, method: string) => {
     setPaying(orderNumber);
-    // Preview: simulates the server webhook confirming payment (idempotent).
+    // Card orders go to Stripe's hosted checkout; webhook marks them PAID.
+    if (method === "STRIPE" || method === "CARD") {
+      try {
+        const d = await apiFetch("/api/payments/stripe/create-session", {
+          method: "POST",
+          body: JSON.stringify({ orderNumber }),
+        });
+        if (d.url) {
+          window.location.href = d.url;
+          return;
+        }
+        throw new Error("Stripe did not return a checkout link");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Stripe checkout failed");
+      } finally {
+        setPaying(null);
+      }
+      return;
+    }
+    // Other methods preview: simulates the server webhook confirming payment.
     try {
       const data = await apiFetch("/api/webhooks/payment", {
         method: "POST",

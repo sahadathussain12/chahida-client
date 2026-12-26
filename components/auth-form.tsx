@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -20,11 +20,30 @@ import { API_URL } from "@/lib/api";
 import { useAuth } from "./auth-provider";
 import { ButtonSpinner, Spinner } from "./spinner";
 
-// Google login (OAuth redirect flow): when NEXT_PUBLIC_GOOGLE_CLIENT_ID is
-// set, the button links to the server's GET /api/auth/google, which sends
-// the browser to Google and handles /api/auth/google/callback server-side.
-// Without it, an honest disabled button shows — no fake Google login.
+// Google login (Google Identity Services): when NEXT_PUBLIC_GOOGLE_CLIENT_ID
+// is set, Google's own button renders here; Google returns an ID token
+// (credential) which we POST to the server, and the server verifies its
+// audience against GOOGLE_CLIENT_ID. Only the Client ID is needed — no
+// client secret. Google Cloud Console needs Authorized JavaScript origin
+// http://localhost:3100 (+ the deployed client origin).
+// Without the env, an honest disabled button shows — no fake Google login.
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+          }) => void;
+          renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
 
 const GOOGLE_ERRORS: Record<string, string> = {
   google_not_configured:
@@ -93,6 +112,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [showPassword, setShowPassword] = useState(false);
   const [success, setSuccess] = useState(false);
   const [shake, setShake] = useState(0);
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  // Latest values for the Google callback (registered once with GIS).
+  const googleCtxRef = useRef({ login, router, nextPath });
+  googleCtxRef.current = { login, router, nextPath };
 
   // The server bounces failed Google logins back to /login?error=...
   useEffect(() => {
@@ -102,6 +125,82 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     // Safe return path only (internal product pages), never an open redirect.
     const next = params.get("next") || "";
     if (/^\/product\/[a-z0-9-]+$/i.test(next)) setNextPath(next);
+  }, []);
+
+  // Load Google Identity Services and render Google's button.
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
+    let cancelled = false;
+
+    async function onCredential(response: { credential?: string }) {
+      if (!response.credential) {
+        setGoogleError(GOOGLE_ERRORS.google_failed);
+        return;
+      }
+      setGoogleBusy(true);
+      setGoogleError("");
+      try {
+        const res = await fetch(`${API_URL}/api/auth/google`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || GOOGLE_ERRORS.google_failed);
+        const { login: doLogin, router: nav, nextPath: next } = googleCtxRef.current;
+        doLogin(data.token, data.user);
+        toast.success("Logged in with Google! Welcome 🎉");
+        nav.push(
+          next ||
+            (data.user.role === "ADMIN"
+              ? "/dashboard/admin"
+              : data.user.role === "SELLER"
+                ? "/dashboard/seller"
+                : "/"),
+        );
+      } catch (err) {
+        setGoogleError(
+          err instanceof TypeError
+            ? "The server is not running — start chahida-server first (npm run dev)"
+            : err instanceof Error
+              ? err.message
+              : GOOGLE_ERRORS.google_failed,
+        );
+        setGoogleBusy(false);
+      }
+    }
+
+    function renderGoogleButton() {
+      if (cancelled || !window.google || !googleButtonRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onCredential,
+      });
+      googleButtonRef.current.innerHTML = "";
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "outline",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        width: Math.min(400, googleButtonRef.current.clientWidth || 320),
+      });
+    }
+
+    if (window.google) {
+      renderGoogleButton();
+    } else {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.onload = renderGoogleButton;
+      script.onerror = () => {
+        if (!cancelled) setGoogleError("Google login could not load — check your internet.");
+      };
+      document.head.appendChild(script);
+    }
+    return () => {
+      cancelled = true;
+    };
   }, []);
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", role: "CUSTOMER" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -264,19 +363,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
               <motion.div variants={item}>
                 {GOOGLE_CLIENT_ID ? (
-                  <motion.a
-                    whileHover={{ y: -2, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
-                    href={`${API_URL}/api/auth/google`}
-                    onClick={() => {
-                      setGoogleBusy(true);
-                      if (nextPath) sessionStorage.setItem("chahida-next", nextPath);
-                    }}
-                    className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-white py-3.5 text-sm font-semibold text-zinc-800 shadow-sm transition-shadow hover:shadow-md hover:shadow-violet-100"
-                  >
-                    {googleBusy ? <Spinner size="sm" /> : <GoogleIcon />}{" "}
-                    {googleBusy ? "Redirecting to Google…" : "Continue with Google"}
-                  </motion.a>
+                  <div className="mt-6">
+                    {/* Google renders its official button inside this div. */}
+                    <div ref={googleButtonRef} className="flex min-h-[44px] justify-center" />
+                    {googleBusy && (
+                      <p className="mt-2 flex items-center justify-center gap-2 text-sm text-zinc-500">
+                        <Spinner size="sm" /> Logging in with Google…
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <button
                     type="button"
