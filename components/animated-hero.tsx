@@ -25,9 +25,9 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden rounded-b-[2.5rem] border-b border-[#27272A] -mx-4 px-4"
+      className="relative overflow-hidden rounded-b-[2.5rem] border-b border-[#E4E4E7] -mx-4 px-4"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#1e1b4b_0%,#09090B_55%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#EDE9FE_0%,#F8F7FC_55%)]" />
       <motion.div
         style={{ y: ySlow }}
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full border border-indigo-500/20"
@@ -55,12 +55,12 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           style={{ left: o.x, top: o.y }}
         >
           <div
-            className="relative rounded-full overflow-hidden bg-[#111114]/90 border-2 border-[#27272A] shadow-2xl shadow-indigo-950/60 flex items-center justify-center"
+            className="relative rounded-full overflow-hidden bg-[#FFFFFF]/90 border-2 border-[#E4E4E7] shadow-2xl shadow-indigo-950/60 flex items-center justify-center"
             style={{ width: o.s, height: o.s, fontSize: o.s * 0.48 }}
           >
             <Image src={o.img} alt={o.label} fill sizes="96px" className="object-cover" />
           </div>
-          <span className="mt-1.5 text-[10px] font-semibold bg-zinc-900/90 border border-zinc-800 rounded-full px-2 py-0.5 whitespace-nowrap">
+          <span className="mt-1.5 text-[10px] font-semibold bg-white/90 border border-zinc-200 rounded-full px-2 py-0.5 whitespace-nowrap">
             {o.label}
           </span>
         </motion.div>
@@ -69,7 +69,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-[#06B6D4] font-bold text-xs md:text-sm tracking-widest"
+          className="text-[#D97706] font-bold text-xs md:text-sm tracking-widest"
         >
           SMART E-COMMERCE + AI AGENT + AUTOMATION
         </motion.p>
@@ -82,7 +82,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
               transition={{ delay: 0.05 + i * 0.08, type: "spring", stiffness: 80, damping: 13 }}
               className={
                 w === "চাহিদা,"
-                  ? "text-transparent bg-clip-text bg-gradient-to-r from-[#6366F1] to-[#06B6D4]"
+                  ? "text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]"
                   : ""
               }
             >
@@ -103,7 +103,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55 }}
-          className="mt-7 max-w-2xl mx-auto flex bg-[#111114]/95 border border-[#27272A] focus-within:border-[#6366F1] rounded-2xl p-1.5 shadow-2xl"
+          className="mt-7 max-w-2xl mx-auto flex bg-[#FFFFFF]/95 border border-[#E4E4E7] focus-within:border-[#7C3AED] rounded-2xl p-1.5 shadow-2xl"
         >
           <input
             value={q}
@@ -113,7 +113,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           />
           <Link
             href="/assistant"
-            className="bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl px-4 py-2.5 font-bold text-sm whitespace-nowrap"
+            className="bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2.5 font-bold text-sm whitespace-nowrap"
           >
             AI দিয়ে খুঁজুন
           </Link>
@@ -133,14 +133,14 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           ].map((s) => (
             <span
               key={s}
-              className="bg-zinc-900/90 border border-zinc-800 rounded-full px-3 py-1.5"
+              className="bg-white/90 border border-zinc-200 rounded-full px-3 py-1.5"
             >
               {s}
             </span>
           ))}
         </motion.div>
       </motion.div>
-      <div className="relative z-20 border-t border-zinc-800/70 py-2.5 overflow-hidden">
+      <div className="relative z-20 border-t border-zinc-200 py-2.5 overflow-hidden">
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{ duration: 26, repeat: Infinity, ease: "linear" }}

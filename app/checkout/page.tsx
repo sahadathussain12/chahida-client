@@ -127,7 +127,7 @@ export default function Checkout() {
     router.push("/orders");
   };
   const inp =
-    "w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-[#6366F1]";
+    "w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-[#7C3AED]";
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Checkout</h1>
@@ -136,13 +136,13 @@ export default function Checkout() {
       ) : cart.length === 0 ? (
         <p className="text-zinc-400 mt-6">
           কার্ট খালি।{" "}
-          <Link href="/" className="text-[#06B6D4]">
+          <Link href="/" className="text-[#D97706]">
             কেনাকাটা করুন →
           </Link>
         </p>
       ) : (
         <form onSubmit={submit} className="grid md:grid-cols-5 gap-6 mt-6">
-          <div className="md:col-span-3 space-y-3 bg-[#111114] border border-[#27272A] rounded-2xl p-5">
+          <div className="md:col-span-3 space-y-3 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5">
             <h2 className="font-bold">ডেলিভারির তথ্য</h2>
             <input
               required
@@ -194,7 +194,7 @@ export default function Checkout() {
                   type="button"
                   key={m.id}
                   onClick={() => setForm({ ...form, method: m.id })}
-                  className={`rounded-xl border p-3.5 text-left ${form.method === m.id ? "border-[#6366F1] bg-indigo-950/50" : "border-zinc-800 bg-zinc-900/50"}`}
+                  className={`rounded-xl border p-3.5 text-left ${form.method === m.id ? "border-[#7C3AED] bg-violet-100/70" : "border-zinc-200 bg-zinc-100/70"}`}
                 >
                   <span className="text-2xl block">{m.emoji}</span>
                   <span className="font-bold text-sm block mt-1">{m.name}</span>
@@ -207,7 +207,7 @@ export default function Checkout() {
               gateway credential বসালে webhook দিয়ে পেমেন্ট confirm হবে — নেট গেলেও অর্ডার হারাবে না।
             </p>
           </div>
-          <div className="md:col-span-2 bg-[#111114] border border-[#27272A] rounded-2xl p-5 h-fit">
+          <div className="md:col-span-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 h-fit">
             <h2 className="font-bold mb-3">Order Summary</h2>
             {cart.map((i) => {
               const x = product(i.id);
@@ -240,12 +240,12 @@ export default function Checkout() {
                 placeholder="Coupon code (WELCOME10 / FREEDEL)"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#6366F1] uppercase"
+                className="flex-1 bg-white border border-zinc-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7C3AED] uppercase"
               />
               <button
                 type="button"
                 onClick={applyCoupon}
-                className="px-4 rounded-xl bg-[#6366F1] font-bold text-sm"
+                className="px-4 rounded-xl bg-[#7C3AED] font-bold text-sm"
               >
                 Apply
               </button>
@@ -259,13 +259,13 @@ export default function Checkout() {
                 </button>
               </p>
             )}
-            <div className="flex justify-between font-extrabold text-lg border-t border-zinc-800 mt-2 pt-3">
+            <div className="flex justify-between font-extrabold text-lg border-t border-zinc-200 mt-2 pt-3">
               <span>সর্বমোট</span>
-              <span className="text-[#06B6D4]">{fmt(total)}</span>
+              <span className="text-[#D97706]">{fmt(total)}</span>
             </div>
             <button
               disabled={busy}
-              className="w-full mt-4 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3.5 font-bold disabled:opacity-50"
+              className="w-full mt-4 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3.5 font-bold disabled:opacity-50"
             >
               {busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন →"}
             </button>

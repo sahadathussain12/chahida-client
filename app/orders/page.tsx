@@ -6,10 +6,10 @@ import { useStore } from "@/components/store";
 import { toast } from "react-toastify";
 const badge = (s: string) =>
   s === "PAID" || s === "DELIVERED"
-    ? "bg-emerald-950 text-[#10B981]"
+    ? "bg-emerald-50 text-[#10B981]"
     : s === "UNPAID" || s === "PENDING"
-      ? "bg-amber-950 text-[#F59E0B]"
-      : "bg-zinc-800 text-zinc-300";
+      ? "bg-amber-50 text-[#F59E0B]"
+      : "bg-zinc-100 text-zinc-700";
 export default function Orders() {
   const { ready, orders, updateOrder, notify } = useStore();
   const payNow = async (orderNumber: string, method: string) => {
@@ -43,14 +43,14 @@ export default function Orders() {
       {ready && orders.length === 0 && (
         <p className="text-zinc-400 mt-6">
           এখনো অর্ডার নেই।{" "}
-          <Link href="/" className="text-[#06B6D4]">
+          <Link href="/" className="text-[#D97706]">
             কেনাকাটা শুরু করুন →
           </Link>
         </p>
       )}
       <div className="space-y-4 mt-6">
         {orders.map((o) => (
-          <div key={o.orderNumber} className="bg-[#111114] border border-[#27272A] rounded-2xl p-5">
+          <div key={o.orderNumber} className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="mono font-bold">{o.orderNumber}</span>
               <span
@@ -80,18 +80,18 @@ export default function Orders() {
                 </p>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-zinc-800 mt-3 pt-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3 border-t border-zinc-200 mt-3 pt-3 text-sm">
               <span className="text-zinc-400">
                 {o.paymentMethod} • ডেলিভারি {fmt(o.shippingFee)}
               </span>
-              <span className="font-extrabold text-[#06B6D4]">{fmt(o.totalAmount)}</span>
+              <span className="font-extrabold text-[#D97706]">{fmt(o.totalAmount)}</span>
               {o.transactionId && (
                 <span className="mono text-[11px] text-zinc-500">{o.transactionId}</span>
               )}
               {o.paymentStatus === "UNPAID" && o.paymentMethod !== "COD" && (
                 <button
                   onClick={() => payNow(o.orderNumber, o.paymentMethod)}
-                  className="ml-auto bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl px-4 py-2 font-bold"
+                  className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2 font-bold"
                 >
                   Pay Now 💳
                 </button>

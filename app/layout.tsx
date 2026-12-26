@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartDrawer />
           <AgentWidget />
           <WhatsAppButton />
-          <ToastContainer position="top-center" theme="dark" autoClose={2200} />
+          <ToastContainer position="top-center" theme="light" autoClose={2200} />
         </AuthProvider>
         </StoreProvider>
       </body>

@@ -40,40 +40,40 @@ export function Nav() {
   const unread = notifs.filter((n) => !n.read).length;
   return (
     <>
-      <header className="sticky top-0 z-40 backdrop-blur bg-[#09090B]/85 border-b border-[#27272A]">
+      <header className="sticky top-0 z-40 backdrop-blur bg-[#F8F7FC]/85 border-b border-[#E4E4E7]">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
           <button
             aria-label="Open menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
-            className="md:hidden p-2 -ml-2 rounded-full hover:bg-zinc-800"
+            className="md:hidden p-2 -ml-2 rounded-full hover:bg-zinc-100"
           >
             <FiMenu size={24} />
           </button>
           <Link href="/" className="text-xl font-extrabold">
             চাহিদা{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
               Chahida
             </span>
           </Link>
-          <nav className="hidden md:flex gap-5 text-sm text-zinc-300 ml-4">
-            <Link href="/" className="hover:text-white">
+          <nav className="hidden md:flex gap-5 text-sm text-zinc-700 ml-4">
+            <Link href="/" className="hover:text-zinc-900">
               Shop
             </Link>
-            <Link href="/orders" className="hover:text-white">
+            <Link href="/orders" className="hover:text-zinc-900">
               My Orders
             </Link>
-            <Link href="/dashboard/vault" className="hover:text-white">
+            <Link href="/dashboard/vault" className="hover:text-zinc-900">
               Warranty Vault
             </Link>
-            <Link href="/assistant" className="hover:text-white">
+            <Link href="/assistant" className="hover:text-zinc-900">
               AI Assistant
             </Link>
-            <Link href="/dashboard/admin" className="hover:text-white">
+            <Link href="/dashboard/admin" className="hover:text-zinc-900">
               Admin
             </Link>
             {(user?.role === "SELLER" || user?.role === "ADMIN") && (
-              <Link href="/dashboard/seller" className="hover:text-white">
+              <Link href="/dashboard/seller" className="hover:text-zinc-900">
                 Seller
               </Link>
             )}
@@ -82,12 +82,12 @@ export function Nav() {
             {user ? (
               <span className="hidden sm:flex items-center gap-2 text-sm">
                 <span className="font-semibold max-w-[140px] truncate">{user.name}</span>
-                <span className="text-[10px] rounded-full bg-[#6366F1]/20 text-[#a5b4fc] px-2 py-0.5 font-bold">
+                <span className="text-[10px] rounded-full bg-[#7C3AED]/20 text-[#6D28D9] px-2 py-0.5 font-bold">
                   {user.role}
                 </span>
                 <button
                   onClick={logout}
-                  className="flex items-center gap-1 text-zinc-300 hover:text-white font-semibold"
+                  className="flex items-center gap-1 text-zinc-700 hover:text-zinc-900 font-semibold"
                 >
                   <FiLogOut size={16} /> Logout
                 </button>
@@ -95,7 +95,7 @@ export function Nav() {
             ) : (
               <Link
                 href="/login"
-                className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-zinc-200 hover:text-white px-2"
+                className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-zinc-800 hover:text-zinc-900 px-2"
               >
                 <FiLogIn size={17} /> Login
               </Link>
@@ -116,7 +116,7 @@ export function Nav() {
                 setOpen(!open);
                 markRead();
               }}
-              className="relative p-2 rounded-full hover:bg-zinc-800"
+              className="relative p-2 rounded-full hover:bg-zinc-100"
             >
               <FiBell size={20} />
               {unread > 0 && (
@@ -128,20 +128,20 @@ export function Nav() {
             <button
               aria-label="Cart"
               onClick={() => setCartOpen(true)}
-              className="relative p-2 rounded-full hover:bg-zinc-800"
+              className="relative p-2 rounded-full hover:bg-zinc-100"
             >
               <FiShoppingCart size={20} />
               {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#6366F1] text-[10px] rounded-full px-1.5 py-0.5">
+                <span className="absolute -top-0.5 -right-0.5 bg-[#7C3AED] text-[10px] rounded-full px-1.5 py-0.5">
                   {cartCount}
                 </span>
               )}
             </button>
             {open && (
-              <div className="absolute right-0 top-12 w-80 max-w-[90vw] bg-[#111114] border border-[#27272A] rounded-2xl p-3 shadow-2xl z-50">
+              <div className="absolute right-0 top-12 w-80 max-w-[90vw] bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3 shadow-2xl z-50">
                 <p className="font-bold text-sm mb-2">Notifications</p>
                 {notifs.slice(0, 6).map((n) => (
-                  <div key={n.id} className="py-2 border-t border-zinc-800 text-sm">
+                  <div key={n.id} className="py-2 border-t border-zinc-200 text-sm">
                     <p className="font-semibold">{n.title}</p>
                     <p className="text-zinc-400">{n.body}</p>
                   </div>
@@ -166,20 +166,20 @@ export function Nav() {
               animate={{ x: 0 }}
               exit={{ x: -320 }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="md:hidden fixed left-0 top-0 h-full w-[84vw] max-w-xs bg-[#111114] border-r border-[#27272A] z-50 p-5 flex flex-col"
+              className="md:hidden fixed left-0 top-0 h-full w-[84vw] max-w-xs bg-[#FFFFFF] border-r border-[#E4E4E7] z-50 p-5 flex flex-col"
               aria-label="Mobile menu"
             >
               <div className="flex items-center justify-between">
                 <p className="text-lg font-extrabold">
                   চাহিদা{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
                     Chahida
                   </span>
                 </p>
                 <button
                   aria-label="Close menu"
                   onClick={() => setMenuOpen(false)}
-                  className="p-2 rounded-full hover:bg-zinc-800"
+                  className="p-2 rounded-full hover:bg-zinc-100"
                 >
                   <FiX size={22} />
                 </button>
@@ -190,9 +190,9 @@ export function Nav() {
                     key={href + label}
                     href={href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-800 hover:bg-zinc-100 hover:text-zinc-900"
                   >
-                    <Icon size={20} className="text-[#06B6D4]" />
+                    <Icon size={20} className="text-[#D97706]" />
                     {label}
                   </Link>
                 ))}
@@ -200,24 +200,24 @@ export function Nav() {
                   <Link
                     href="/dashboard/seller"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-800 hover:bg-zinc-100 hover:text-zinc-900"
                   >
-                    <FiBriefcase size={20} className="text-[#06B6D4]" /> Seller Dashboard
+                    <FiBriefcase size={20} className="text-[#D97706]" /> Seller Dashboard
                   </Link>
                 )}
                 {user ? (
                   <>
                     <p className="px-3 pt-3 text-sm text-zinc-400">
-                      {user.name} · <span className="font-bold text-[#a5b4fc]">{user.role}</span>
+                      {user.name} · <span className="font-bold text-[#6D28D9]">{user.role}</span>
                     </p>
                     <button
                       onClick={() => {
                         logout();
                         setMenuOpen(false);
                       }}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white text-left"
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-800 hover:bg-zinc-100 hover:text-zinc-900 text-left"
                     >
-                      <FiLogOut size={20} className="text-[#06B6D4]" /> Logout
+                      <FiLogOut size={20} className="text-[#D97706]" /> Logout
                     </button>
                   </>
                 ) : (
@@ -225,16 +225,16 @@ export function Nav() {
                     <Link
                       href="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-800 hover:bg-zinc-100 hover:text-zinc-900"
                     >
-                      <FiLogIn size={20} className="text-[#06B6D4]" /> Login
+                      <FiLogIn size={20} className="text-[#D97706]" /> Login
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-zinc-800 hover:bg-zinc-100 hover:text-zinc-900"
                     >
-                      <FiUserPlus size={20} className="text-[#06B6D4]" /> Register
+                      <FiUserPlus size={20} className="text-[#D97706]" /> Register
                     </Link>
                   </>
                 )}
@@ -243,7 +243,7 @@ export function Nav() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-[#25D366] hover:bg-zinc-800"
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-[#25D366] hover:bg-zinc-100"
                 >
                   <FaWhatsapp size={20} />
                   WhatsApp{WHATSAPP_IS_DEMO ? " (demo)" : `: ${WHATSAPP_NUMBER}`}
@@ -254,26 +254,26 @@ export function Nav() {
           </>
         )}
       </AnimatePresence>
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111114]/95 backdrop-blur border-t border-[#27272A] grid grid-cols-5 text-[11px]">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E4E7] grid grid-cols-5 text-[11px]">
         {[
           ["/", FiHome, "Home"],
           ["/orders", FiPackage, "Orders"],
           ["/assistant", FiMessageCircle, "Assistant"],
           ["/dashboard/vault", FiShield, "Vault"],
         ].map(([href, Icon, label]: any) => (
-          <Link key={href} href={href} className="flex flex-col items-center py-2.5 text-zinc-300">
+          <Link key={href} href={href} className="flex flex-col items-center py-2.5 text-zinc-700">
             <Icon size={19} />
             {label}
           </Link>
         ))}
         <button
           onClick={() => setCartOpen(true)}
-          className="flex flex-col items-center py-2.5 text-zinc-300 relative"
+          className="flex flex-col items-center py-2.5 text-zinc-700 relative"
         >
           <FiShoppingCart size={19} />
           Cart
           {cartCount > 0 && (
-            <span className="absolute top-1 right-4 bg-[#6366F1] text-[10px] rounded-full px-1.5">
+            <span className="absolute top-1 right-4 bg-[#7C3AED] text-[10px] rounded-full px-1.5">
               {cartCount}
             </span>
           )}
@@ -299,7 +299,7 @@ export function CartDrawer() {
             initial={{ x: 380 }}
             animate={{ x: 0 }}
             exit={{ x: 380 }}
-            className="fixed right-0 top-0 h-full w-[92vw] max-w-sm bg-[#111114] border-l border-[#27272A] z-50 p-5 flex flex-col"
+            className="fixed right-0 top-0 h-full w-[92vw] max-w-sm bg-[#FFFFFF] border-l border-[#E4E4E7] z-50 p-5 flex flex-col"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">আপনার কার্ট 🛒</h2>
@@ -317,22 +317,22 @@ export function CartDrawer() {
                 return (
                   <div
                     key={i.id}
-                    className="flex gap-3 bg-zinc-900/60 border border-zinc-800 rounded-xl p-3"
+                    className="flex gap-3 bg-white/80 border border-zinc-200 rounded-xl p-3"
                   >
                     <Image src={x.image} alt={x.title} width={56} height={56} className="w-14 h-14 rounded-lg object-cover shrink-0" />
                     <div className="flex-1">
                       <p className="text-sm font-semibold">{x.title}</p>
-                      <p className="text-[#06B6D4] font-bold">{fmt(priceOf(x))}</p>
+                      <p className="text-[#D97706] font-bold">{fmt(priceOf(x))}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <button
-                          className="px-2 bg-zinc-800 rounded"
+                          className="px-2 bg-zinc-100 rounded"
                           onClick={() => setQty(i.id, i.qty - 1)}
                         >
                           −
                         </button>
                         <span>{i.qty}</span>
                         <button
-                          className="px-2 bg-zinc-800 rounded"
+                          className="px-2 bg-zinc-100 rounded"
                           onClick={() => setQty(i.id, i.qty + 1)}
                         >
                           +
@@ -344,7 +344,7 @@ export function CartDrawer() {
                 );
               })}
             </div>
-            <div className="border-t border-zinc-800 pt-4">
+            <div className="border-t border-zinc-200 pt-4">
               <div className="flex justify-between font-bold text-lg">
                 <span>Subtotal</span>
                 <span>{fmt(cartTotal)}</span>
@@ -352,7 +352,7 @@ export function CartDrawer() {
               {cart.length === 0 ? (
                 <button
                   disabled
-                  className="block w-full text-center mt-3 bg-zinc-800 text-zinc-500 rounded-xl py-3 font-bold cursor-not-allowed"
+                  className="block w-full text-center mt-3 bg-zinc-100 text-zinc-500 rounded-xl py-3 font-bold cursor-not-allowed"
                 >
                   কার্ট খালি — আগে পণ্য যোগ করুন
                 </button>
@@ -360,7 +360,7 @@ export function CartDrawer() {
                 <Link
                   href="/checkout"
                   onClick={() => setCartOpen(false)}
-                  className="block text-center mt-3 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3 font-bold"
+                  className="block text-center mt-3 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3 font-bold"
                 >
                   Checkout →
                 </Link>
@@ -374,18 +374,18 @@ export function CartDrawer() {
 }
 export function Footer() {
   return (
-    <footer className="border-t border-[#27272A] mt-16 pb-24 md:pb-8">
+    <footer className="border-t border-[#E4E4E7] mt-16 pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-4 gap-6 text-sm text-zinc-400">
         <div>
-          <p className="text-white font-extrabold text-lg">চাহিদা Chahida</p>
+          <p className="text-zinc-900 font-extrabold text-lg">চাহিদা Chahida</p>
           <p>প্রতিদিনের চাহিদা, এক ঠিকানায়।</p>
         </div>
         <div>
-          <p className="text-white font-bold mb-2">Payments</p>
+          <p className="text-zinc-900 font-bold mb-2">Payments</p>
           <p>bKash • Nagad • Rocket • Stripe Card • Cash on Delivery</p>
         </div>
         <div>
-          <p className="text-white font-bold mb-2">যোগাযোগ</p>
+          <p className="text-zinc-900 font-bold mb-2">যোগাযোগ</p>
           <a
             href={whatsappLink()}
             target="_blank"
@@ -398,7 +398,7 @@ export function Footer() {
           <p className="mt-2">অর্ডার, ডেলিভারি বা ওয়ারেন্টি — WhatsApp-এ মেসেজ করুন।</p>
         </div>
         <div>
-          <p className="text-white font-bold mb-2">Automation</p>
+          <p className="text-zinc-900 font-bold mb-2">Automation</p>
           <p>n8n / Zapier order alerts, Airtable CRM sync, warranty reminders.</p>
         </div>
       </div>

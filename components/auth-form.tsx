@@ -21,18 +21,23 @@ const GOOGLE_ERRORS: Record<string, string> = {
 };
 
 const inputCls =
-  "w-full rounded-xl bg-zinc-900/70 border border-[#27272A] px-4 py-3 text-sm outline-none focus:border-[#6366F1] placeholder:text-zinc-500";
+  "w-full rounded-xl bg-white/80 border border-[#E4E4E7] px-4 py-3 text-sm outline-none focus:border-[#7C3AED] placeholder:text-zinc-500";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const { login } = useAuth();
   const [busy, setBusy] = useState(false);
   const [googleError, setGoogleError] = useState("");
+  const [nextPath, setNextPath] = useState("");
 
   // The server bounces failed Google logins back to /login?error=...
   useEffect(() => {
-    const error = new URLSearchParams(window.location.search).get("error");
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("error");
     if (error && GOOGLE_ERRORS[error]) setGoogleError(GOOGLE_ERRORS[error]);
+    // Safe return path only (internal product pages), never an open redirect.
+    const next = params.get("next") || "";
+    if (/^\/product\/[a-z0-9-]+$/i.test(next)) setNextPath(next);
   }, []);
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", role: "CUSTOMER" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -56,11 +61,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       login(data.token, data.user);
       toast.success(mode === "register" ? "Account তৈরি হয়েছে! স্বাগতম 🎉" : "Login হয়েছে! স্বাগতম 🎉");
       router.push(
-        data.user.role === "ADMIN"
+        nextPath ||
+          (data.user.role === "ADMIN"
           ? "/dashboard/admin"
           : data.user.role === "SELLER"
             ? "/dashboard/seller"
-            : "/",
+            : "/"),
       );
     } catch (err) {
       toast.error(
@@ -77,7 +83,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-[#111114] border border-[#27272A] rounded-3xl p-6 sm:p-8">
+      <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">
           {mode === "register" ? "Account তৈরি করুন" : "Login করুন"}
         </h1>
@@ -88,7 +94,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         {GOOGLE_CLIENT_ID ? (
           <a
             href={`${API_URL}/api/auth/google`}
-            className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-zinc-900 py-3 text-sm font-semibold hover:border-[#6366F1] transition-colors"
+            onClick={() => {
+              if (nextPath) sessionStorage.setItem("chahida-next", nextPath);
+            }}
+            className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-white py-3 text-sm font-semibold hover:border-[#7C3AED] transition-colors"
           >
             <FaGoogle /> Continue with Google
           </a>
@@ -97,23 +106,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             type="button"
             disabled
             title="Google login setup বাকি — NEXT_PUBLIC_GOOGLE_CLIENT_ID বসালে চালু হবে"
-            className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-zinc-900/50 py-3 text-sm font-semibold text-zinc-500 cursor-not-allowed"
+            className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-zinc-100/70 py-3 text-sm font-semibold text-zinc-500 cursor-not-allowed"
           >
             <FaGoogle /> Continue with Google
-            <span className="text-[11px] rounded-full bg-zinc-800 px-2 py-0.5">
+            <span className="text-[11px] rounded-full bg-zinc-100 px-2 py-0.5">
               demo — setup বাকি
             </span>
           </button>
         )}
         {googleError && (
-          <p className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
+          <p className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-700">
             {googleError}
           </p>
         )}
 
         <div className="flex items-center gap-3 my-5 text-xs text-zinc-500">
-          <span className="flex-1 border-t border-zinc-800" /> অথবা email দিয়ে{" "}
-          <span className="flex-1 border-t border-zinc-800" />
+          <span className="flex-1 border-t border-zinc-200" /> অথবা email দিয়ে{" "}
+          <span className="flex-1 border-t border-zinc-200" />
         </div>
 
         <form onSubmit={submit} className="space-y-3">
@@ -146,7 +155,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
           <button
             disabled={busy}
-            className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#6366F1] to-[#06B6D4] disabled:opacity-60"
+            className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706] disabled:opacity-60"
           >
             {busy ? "অপেক্ষা করুন…" : mode === "register" ? "Register" : "Login"}
           </button>
@@ -162,12 +171,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {mode === "register" ? (
             <>
               আগেই account আছে?{" "}
-              <Link href="/login" className="text-[#06B6D4] font-semibold">Login করুন</Link>
+              <Link href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"} className="text-[#D97706] font-semibold">Login করুন</Link>
             </>
           ) : (
             <>
               নতুন এখানে?{" "}
-              <Link href="/register" className="text-[#06B6D4] font-semibold">Account তৈরি করুন</Link>
+              <Link href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"} className="text-[#D97706] font-semibold">Account তৈরি করুন</Link>
             </>
           )}
         </p>

@@ -29,7 +29,7 @@ export default function Home() {
       <section id="categories" className="grid grid-cols-4 lg:grid-cols-9 gap-2.5 scroll-mt-20">
         <button
           onClick={() => setCat("all")}
-          className={`rounded-2xl border p-3 text-center ${cat === "all" ? "border-[#6366F1] bg-indigo-950/50" : "border-[#27272A] bg-[#111114]"}`}
+          className={`rounded-2xl border p-3 text-center ${cat === "all" ? "border-[#7C3AED] bg-violet-100/70" : "border-[#E4E4E7] bg-[#FFFFFF]"}`}
         >
           <span className="text-2xl block">✨</span>
           <span className="text-[11px] font-semibold">সব</span>
@@ -38,7 +38,7 @@ export default function Home() {
           <button
             key={c.id}
             onClick={() => setCat(c.id)}
-            className={`rounded-2xl border p-3 text-center ${cat === c.id ? "border-[#6366F1] bg-indigo-950/50" : "border-[#27272A] bg-[#111114]"}`}
+            className={`rounded-2xl border p-3 text-center ${cat === c.id ? "border-[#7C3AED] bg-violet-100/70" : "border-[#E4E4E7] bg-[#FFFFFF]"}`}
           >
             <span className="text-2xl block">{c.emoji}</span>
             <span className="text-[11px] font-semibold leading-tight block mt-1">{c.bn}</span>
@@ -59,10 +59,10 @@ export default function Home() {
             step={100}
             value={maxPrice}
             onChange={(e) => setMaxPrice(+e.target.value)}
-            className="ml-2 accent-[#6366F1]"
+            className="ml-2 accent-[#7C3AED]"
           />
         </label>
-        <label className="flex items-center gap-1.5 text-zinc-300">
+        <label className="flex items-center gap-1.5 text-zinc-700">
           <input
             type="checkbox"
             checked={warrantyOnly}
@@ -74,7 +74,7 @@ export default function Home() {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="bg-[#111114] border border-zinc-800 rounded-xl px-3 py-2"
+          className="bg-[#FFFFFF] border border-zinc-200 rounded-xl px-3 py-2"
         >
           <option value="popular">জনপ্রিয়</option>
           <option value="low">দাম: কম → বেশি</option>

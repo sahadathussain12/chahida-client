@@ -33,8 +33,12 @@ export default function AuthCallbackPage() {
         const data = await res.json();
         login(token, data.user);
         toast.success("Google দিয়ে login হয়েছে! স্বাগতম 🎉");
+        const savedNext = sessionStorage.getItem("chahida-next") || "";
+        sessionStorage.removeItem("chahida-next");
         router.replace(
-          data.user.role === "ADMIN"
+          /^\/product\/[a-z0-9-]+$/i.test(savedNext)
+            ? savedNext
+            : data.user.role === "ADMIN"
             ? "/dashboard/admin"
             : data.user.role === "SELLER"
               ? "/dashboard/seller"
@@ -48,8 +52,8 @@ export default function AuthCallbackPage() {
     <div className="max-w-md mx-auto px-4 py-16 text-center">
       {failed ? (
         <>
-          <p className="text-red-300">Google login সম্পূর্ণ হয়নি।</p>
-          <a href="/login" className="mt-4 inline-block text-[#06B6D4] font-semibold">
+          <p className="text-red-700">Google login সম্পূর্ণ হয়নি।</p>
+          <a href="/login" className="mt-4 inline-block text-[#D97706] font-semibold">
             আবার login করুন
           </a>
         </>

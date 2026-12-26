@@ -365,9 +365,9 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
 
   return (
     <div
-      className={`relative flex flex-col bg-[#111114] border border-[#27272A] rounded-2xl overflow-hidden ${full ? "h-[70vh]" : "h-[480px]"}`}
+      className={`relative flex flex-col bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl overflow-hidden ${full ? "h-[70vh]" : "h-[480px]"}`}
     >
-      <div className="px-4 py-3 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] flex items-center justify-between gap-2">
+      <div className="px-4 py-3 bg-gradient-to-r from-[#7C3AED] to-[#D97706] flex items-center justify-between gap-2">
         <div>
           <p className="font-bold leading-tight">🤖 চাহিদা সহায়</p>
           <p className="text-[11px] opacity-90 flex items-center gap-1.5">
@@ -386,7 +386,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           onClick={toggleAutoSpeak}
           title={autoSpeak ? "Auto voice off করুন" : "Auto voice on করুন — উত্তর শুনতে পাবেন"}
           className={`flex items-center gap-1.5 text-[11px] font-semibold rounded-full px-2.5 py-1.5 transition ${
-            autoSpeak ? "bg-white text-[#4F46E5]" : "bg-white/20 hover:bg-white/30"
+            autoSpeak ? "bg-white text-[#7C3AED]" : "bg-white/20 hover:bg-white/30"
           }`}
         >
           {autoSpeak ? <FiVolume2 /> : <FiVolumeX />}
@@ -395,25 +395,25 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
       </div>
 
       {callStatus !== "idle" && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-gradient-to-b from-[#1e1b4b] via-[#111114] to-black px-6 py-8 text-center">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-gradient-to-b from-[#EDE9FE] via-[#FFFFFF] to-black px-6 py-8 text-center">
           <div>
             <p className="text-xs opacity-70">চাহিদা সহায় • ভয়েস কল</p>
             <p className="text-sm font-mono mt-1">{String(Math.floor(callSecs/60)).padStart(2,"0")}:{String(callSecs%60).padStart(2,"0")}</p>
           </div>
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-28 h-28 rounded-full bg-gradient-to-r from-[#6366F1] to-[#06B6D4] flex items-center justify-center text-5xl shadow-2xl ${callStatus==="listening" ? "animate-pulse ring-8 ring-emerald-400/30" : callStatus==="speaking" ? "animate-bounce ring-8 ring-indigo-400/30" : ""}`}>🤖</div>
+            <div className={`w-28 h-28 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#D97706] flex items-center justify-center text-5xl shadow-2xl ${callStatus==="listening" ? "animate-pulse ring-8 ring-emerald-400/30" : callStatus==="speaking" ? "animate-bounce ring-8 ring-indigo-400/30" : ""}`}>🤖</div>
             <p className="font-bold text-lg">চাহিদা সহায়</p>
-            <p className="text-sm text-emerald-300 font-semibold">
+            <p className="text-sm text-emerald-700 font-semibold">
               {muted ? "🔇 Mute করা" : callStatus==="connecting" ? "সংযোগ হচ্ছে…" : callStatus==="listening" ? "🎙️ শুনছি… বলুন" : callStatus==="thinking" ? "ভাবছি…" : "🔊 বলছি…"}
             </p>
             <p className="text-xs opacity-80 max-w-[280px] max-h-24 overflow-auto whitespace-pre-line">{callCaption}</p>
           </div>
           <div className="flex items-center gap-5">
-            <button onClick={toggleMute} title={muted ? "Unmute" : "Mute"} className={`rounded-full p-4 ${muted ? "bg-amber-400 text-black" : "bg-zinc-800"}`}>
+            <button onClick={toggleMute} title={muted ? "Unmute" : "Mute"} className={`rounded-full p-4 ${muted ? "bg-amber-400 text-black" : "bg-zinc-100"}`}>
               {muted ? <FiMicOff size={20}/> : <FiMic size={20}/>}
             </button>
             {callStatus==="speaking" && (
-              <button onClick={interruptCall} className="rounded-full px-4 py-3 bg-zinc-800 text-xs font-semibold">থামিয়ে আমি বলি</button>
+              <button onClick={interruptCall} className="rounded-full px-4 py-3 bg-zinc-100 text-xs font-semibold">থামিয়ে আমি বলি</button>
             )}
             <button onClick={() => endCall()} title="কল শেষ করুন" className="rounded-full p-4 bg-[#EF4444] hover:bg-red-500">
               <FiPhoneOff size={22}/>
@@ -433,7 +433,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           <div key={i} className={m.from === "user" ? "text-right" : ""}>
             <div
               className={`inline-block max-w-[88%] text-left whitespace-pre-line text-sm rounded-2xl px-3.5 py-2.5 ${
-                m.from === "user" ? "bg-[#6366F1] rounded-br-md" : "bg-zinc-800 rounded-bl-md"
+                m.from === "user" ? "bg-[#7C3AED] rounded-br-md" : "bg-zinc-100 rounded-bl-md"
               }`}
             >
               {m.text}
@@ -442,7 +442,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
                   onClick={() => speakMsg(i, m.text)}
                   title={speakingIdx === i ? "থামান" : "শুনুন"}
                   className={`ml-2 align-middle rounded-full p-1 transition ${
-                    speakingIdx === i ? "bg-[#06B6D4] text-black animate-pulse" : "bg-zinc-700 hover:bg-zinc-600"
+                    speakingIdx === i ? "bg-[#D97706] text-black animate-pulse" : "bg-zinc-200 hover:bg-zinc-200"
                   }`}
                 >
                   <FiVolume2 size={12} />
@@ -457,21 +457,21 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
                   return (
                     <div
                       key={id}
-                      className="min-w-[150px] bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-left"
+                      className="min-w-[150px] bg-white border border-zinc-200 rounded-xl p-3 text-left"
                     >
                       <Image src={x.image} alt={x.title} width={48} height={48} className="w-12 h-12 rounded-lg object-cover shrink-0" />
                       <p className="text-xs font-semibold mt-1">{x.title}</p>
-                      <p className="text-[#06B6D4] font-bold text-sm">{fmt(priceOf(x))}</p>
+                      <p className="text-[#D97706] font-bold text-sm">{fmt(priceOf(x))}</p>
                       <div className="flex gap-1.5 mt-2">
                         <button
                           onClick={() => add(id)}
-                          className="text-[11px] bg-[#6366F1] rounded-lg px-2 py-1.5 font-semibold"
+                          className="text-[11px] bg-[#7C3AED] rounded-lg px-2 py-1.5 font-semibold"
                         >
                           Add to Cart
                         </button>
                         <Link
                           href={`/product/${x.slug}`}
-                          className="text-[11px] bg-zinc-800 rounded-lg px-2 py-1.5"
+                          className="text-[11px] bg-zinc-100 rounded-lg px-2 py-1.5"
                         >
                           Details
                         </Link>
@@ -486,10 +486,10 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
 
         {typing && (
           <div>
-            <div className="inline-flex items-center gap-1 bg-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:300ms]" />
+            <div className="inline-flex items-center gap-1 bg-zinc-100 rounded-2xl rounded-bl-md px-3.5 py-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:300ms]" />
             </div>
           </div>
         )}
@@ -501,7 +501,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
             key={c}
             onClick={() => send(c)}
             disabled={typing}
-            className="whitespace-nowrap text-[11px] bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 rounded-full px-2.5 py-1.5"
+            className="whitespace-nowrap text-[11px] bg-zinc-100 hover:bg-zinc-200 disabled:opacity-50 rounded-full px-2.5 py-1.5"
           >
             {c}
           </button>
@@ -513,7 +513,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           e.preventDefault();
           send(input);
         }}
-        className="flex gap-2 p-3 border-t border-zinc-800"
+        className="flex gap-2 p-3 border-t border-zinc-200"
       >
         <button
           type="button"
@@ -522,7 +522,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           className={`rounded-xl px-3 transition ${
             listening
               ? "bg-[#EF4444] animate-pulse"
-              : "bg-zinc-800 hover:bg-zinc-700"
+              : "bg-zinc-100 hover:bg-zinc-200"
           }`}
         >
           <FiMic />
@@ -531,9 +531,9 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={listening ? "শুনছি… বলুন 🎙️" : "বাংলা / Banglish-এ লিখুন…"}
-          className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#6366F1]"
+          className="flex-1 bg-white border border-zinc-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7C3AED]"
         />
-        <button disabled={typing} className="bg-[#6366F1] disabled:opacity-50 rounded-xl px-3.5">
+        <button disabled={typing} className="bg-[#7C3AED] disabled:opacity-50 rounded-xl px-3.5">
           <FiSend />
         </button>
       </form>
@@ -558,7 +558,7 @@ export function AgentWidget() {
       ) : (
         <button
           onClick={() => setOpen(true)}
-          className="bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-full px-5 py-3.5 font-bold shadow-2xl shadow-indigo-900/50"
+          className="bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-full px-5 py-3.5 font-bold shadow-2xl shadow-indigo-900/50"
         >
           🤖 চাহিদা সহায়
         </button>

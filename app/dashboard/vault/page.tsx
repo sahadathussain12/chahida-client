@@ -32,21 +32,21 @@ export default function Vault() {
       {ready && paid.length === 0 && (
         <p className="text-zinc-400 mt-8">
           PAID বা Cash on Delivery অর্ডার হলে এখানে মেমো তৈরি হবে।{" "}
-          <Link href="/orders" className="text-[#06B6D4]">
+          <Link href="/orders" className="text-[#D97706]">
             My Orders →
           </Link>
         </p>
       )}
       <div className="grid md:grid-cols-2 gap-4 mt-6">
         {warranties.map((w, i) => (
-          <div key={i} className="bg-[#111114] border border-emerald-900/60 rounded-2xl p-5">
+          <div key={i} className="bg-[#FFFFFF] border border-emerald-200 rounded-2xl p-5">
             <p className="font-bold">{w.title}</p>
             <p className="mono text-xs text-zinc-500 mt-0.5">{w.orderNumber}</p>
-            <div className="text-sm mt-3 space-y-1 text-zinc-300">
+            <div className="text-sm mt-3 space-y-1 text-zinc-700">
               <p>কেনার তারিখ: {w.start.toLocaleDateString("bn-BD")}</p>
               <p>ওয়ারেন্টি শেষ: {w.end.toLocaleDateString("bn-BD")}</p>
             </div>
-            <p className="mt-3 inline-block bg-emerald-950 text-[#10B981] font-bold text-sm rounded-full px-3 py-1.5">
+            <p className="mt-3 inline-block bg-emerald-50 text-[#10B981] font-bold text-sm rounded-full px-3 py-1.5">
               ⏳ আর {w.days} দিন বাকি
             </p>
           </div>
@@ -55,7 +55,7 @@ export default function Vault() {
       {paid.map((o) => (
         <div
           key={o.orderNumber}
-          className="bg-[#111114] border border-[#27272A] rounded-2xl p-5 mt-4"
+          className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 mt-4"
         >
           <div className="flex justify-between">
             <p className="font-bold">
@@ -63,7 +63,7 @@ export default function Vault() {
             </p>
             <button
               onClick={() => window.print()}
-              className="text-sm bg-zinc-800 rounded-lg px-3 py-1.5"
+              className="text-sm bg-zinc-100 rounded-lg px-3 py-1.5"
             >
               Print / PDF
             </button>
@@ -81,7 +81,7 @@ export default function Vault() {
               <span>ডেলিভারি</span>
               <span>{fmt(o.shippingFee)}</span>
             </p>
-            <p className="flex justify-between font-extrabold border-t border-zinc-800 pt-2">
+            <p className="flex justify-between font-extrabold border-t border-zinc-200 pt-2">
               <span>সর্বমোট ({o.paymentMethod})</span>
               <span className="text-[#10B981]">
                 {fmt(o.totalAmount)}{" "}

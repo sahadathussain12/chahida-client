@@ -14,7 +14,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noreferrer"
       aria-label="WhatsApp-এ অর্ডার করুন"
-      className="fixed bottom-20 md:bottom-6 left-4 z-50 flex items-center gap-2 bg-[#25D366] hover:bg-[#1eb856] text-white font-bold rounded-full pl-3.5 pr-4 py-3 shadow-2xl shadow-emerald-950/60"
+      className="fixed bottom-20 md:bottom-6 left-4 z-50 flex items-center gap-2 bg-[#25D366] hover:bg-[#1eb856] text-white font-bold rounded-full pl-3.5 pr-4 py-3 shadow-2xl shadow-emerald-200/60"
     >
       <FaWhatsapp size={24} />
       <span className="text-sm hidden sm:inline">

@@ -1,19 +1,31 @@
 "use client";
-import { use } from "react";
+import { use, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { PRODUCTS, fmt, priceOf } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
+import { useAuth } from "@/components/auth-provider";
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { add, setCartOpen } = useStore();
+  const { user, ready } = useAuth();
+  const router = useRouter();
+  // Product details are login-only: send guests to /login and bring them
+  // back to this product after login (next= return path).
+  useEffect(() => {
+    if (ready && !user)
+      router.replace(`/login?next=${encodeURIComponent(`/product/${slug}`)}`);
+  }, [ready, user, slug, router]);
+  if (!ready || !user)
+    return <p className="text-center py-20 text-zinc-400">Login যাচাই হচ্ছে…</p>;
   const x = PRODUCTS.find((p) => p.slug === slug);
   if (!x)
     return (
       <p className="text-center py-20 text-zinc-400">
         পণ্য পাওয়া যায়নি।{" "}
-        <Link href="/" className="text-[#06B6D4]">
+        <Link href="/" className="text-[#D97706]">
           হোমে ফিরুন
         </Link>
       </p>
@@ -22,7 +34,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-[#27272A] shadow-2xl shadow-indigo-950/50">
+        <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-[#E4E4E7] shadow-2xl shadow-violet-200/60">
           <Image src={x.image} alt={x.title} fill priority sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
           {x.discountPrice && (
             <span className="absolute left-4 top-4 bg-[#EF4444] text-white text-sm font-extrabold rounded-full px-3 py-1">
@@ -43,18 +55,18 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               </span>
             )}
           </p>
-          <p className="text-4xl font-extrabold text-[#06B6D4] mt-4">
+          <p className="text-4xl font-extrabold text-[#D97706] mt-4">
             {fmt(priceOf(x))}
             {x.discountPrice && (
               <span className="text-base text-zinc-500 line-through ml-2">{fmt(x.price)}</span>
             )}
           </p>
-          <p className="text-zinc-300 mt-4 leading-relaxed">{x.desc}</p>
+          <p className="text-zinc-700 mt-4 leading-relaxed">{x.desc}</p>
           <div className="flex gap-2 mt-3">
             {["Standard", "Premium"].map((v, i) => (
               <span
                 key={v}
-                className={`rounded-xl border px-3.5 py-2 text-sm ${i === 0 ? "border-[#6366F1] bg-indigo-950/50" : "border-zinc-800"}`}
+                className={`rounded-xl border px-3.5 py-2 text-sm ${i === 0 ? "border-[#7C3AED] bg-violet-100/70" : "border-zinc-200"}`}
               >
                 {v}
               </span>
@@ -63,7 +75,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <div className="flex gap-3 mt-7">
             <button
               onClick={() => add(x.id)}
-              className="flex-1 bg-zinc-800 hover:bg-zinc-700 rounded-xl py-3.5 font-bold"
+              className="flex-1 bg-zinc-100 hover:bg-zinc-200 rounded-xl py-3.5 font-bold"
             >
               Add to Cart 🛒
             </button>
@@ -72,7 +84,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 add(x.id);
                 setCartOpen(true);
               }}
-              className="flex-1 bg-gradient-to-r from-[#6366F1] to-[#06B6D4] rounded-xl py-3.5 font-bold"
+              className="flex-1 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3.5 font-bold"
             >
               Buy Now →
             </button>

@@ -168,7 +168,7 @@ export default function Admin() {
         {kpis.map(([label, v]) => (
           <div
             key={label as string}
-            className="bg-[#111114] border border-[#27272A] rounded-2xl p-4"
+            className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-4"
           >
             <p className="text-xs text-zinc-400">{label}</p>
             <p className="text-2xl font-extrabold mt-1">{v}</p>
@@ -176,10 +176,10 @@ export default function Admin() {
         ))}
       </div>
       <h2 className="text-xl font-extrabold mt-10 mb-3">Orders</h2>
-      <div className="overflow-auto bg-[#111114] border border-[#27272A] rounded-2xl">
+      <div className="overflow-auto bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl">
         <table className="w-full text-sm min-w-[720px]">
           <thead>
-            <tr className="text-left text-zinc-400 border-b border-zinc-800">
+            <tr className="text-left text-zinc-400 border-b border-zinc-200">
               {["Order", "Customer", "Total", "Payment", "Status", "Action"].map((h) => (
                 <th key={h} className="p-3">
                   {h}
@@ -196,7 +196,7 @@ export default function Admin() {
               </tr>
             )}
             {orders.map((o) => (
-              <tr key={o.orderNumber} className="border-b border-zinc-900">
+              <tr key={o.orderNumber} className="border-b border-zinc-200">
                 <td className="p-3 mono">{o.orderNumber}</td>
                 <td className="p-3">
                   {o.customerName}
@@ -211,7 +211,7 @@ export default function Admin() {
                   <select
                     value={o.orderStatus}
                     onChange={(e) => changeStatus(o, e.target.value)}
-                    className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5"
+                    className="bg-white border border-zinc-200 rounded-lg px-2 py-1.5"
                   >
                     {["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
                       <option key={s}>{s}</option>
@@ -226,26 +226,26 @@ export default function Admin() {
       <div className="grid lg:grid-cols-2 gap-6 mt-10">
         <div>
           <h2 className="text-xl font-extrabold mb-3">Products ({products.length})</h2>
-          <div className="bg-[#111114] border border-[#27272A] rounded-2xl divide-y divide-zinc-900 max-h-96 overflow-auto">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl divide-y divide-zinc-200 max-h-96 overflow-auto">
             {products.map((x) => (
               <div key={x.id} className="p-3 text-sm">
                 <div className="flex items-center gap-3">
                   <Image src={x.image} alt={x.title} width={44} height={44} className="w-11 h-11 rounded-lg object-cover shrink-0" />
                   <span className="flex-1">{x.title}</span>
-                  <span className="text-[#06B6D4] font-bold">{fmt(x.discountPrice ?? x.price)}</span>
+                  <span className="text-[#D97706] font-bold">{fmt(x.discountPrice ?? x.price)}</span>
                   <span className={x.stock < 20 ? "text-[#F59E0B] font-bold" : "text-zinc-500"}>
                     স্টক {x.stock}
                   </span>
-                  <button onClick={() => startEdit(x)} className="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700" title="Edit">✏️ Edit</button>
-                  <button onClick={() => deleteProduct(x)} className="px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900" title="Delete">🗑 Delete</button>
+                  <button onClick={() => startEdit(x)} className="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200" title="Edit">✏️ Edit</button>
+                  <button onClick={() => deleteProduct(x)} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100" title="Delete">🗑 Delete</button>
                 </div>
                 {editing === x.id && (
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="flex-1 min-w-40 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Title" />
-                    <input type="number" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} className="w-28 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Price ৳" />
-                    <input type="number" value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5" placeholder="Stock" />
-                    <button onClick={() => saveEdit(x.id)} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold">Save</button>
-                    <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-zinc-800">Cancel</button>
+                    <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="flex-1 min-w-40 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Title" />
+                    <input type="number" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} className="w-28 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Price ৳" />
+                    <input type="number" value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Stock" />
+                    <button onClick={() => saveEdit(x.id)} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold">Save</button>
+                    <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-zinc-100">Cancel</button>
                   </div>
                 )}
               </div>
@@ -256,7 +256,7 @@ export default function Admin() {
           <h2 className="text-xl font-extrabold mb-3">
             Automation Sync Log (n8n / Zapier / Airtable)
           </h2>
-          <div className="bg-[#111114] border border-[#27272A] rounded-2xl divide-y divide-zinc-900 max-h-96 overflow-auto">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl divide-y divide-zinc-200 max-h-96 overflow-auto">
             {logs.length === 0 && (
               <p className="p-4 text-zinc-500 text-sm">
                 অর্ডার হলে এখানে sync log আসবে। Env না থাকলে SKIPPED দেখাবে।
@@ -279,19 +279,19 @@ export default function Admin() {
       <div className="grid lg:grid-cols-2 gap-6 mt-10">
         <div>
           <h2 className="text-xl font-extrabold mb-3">Coupons ({coupons.length}) 🎟️</h2>
-          <div className="bg-[#111114] border border-[#27272A] rounded-2xl p-3">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3">
             <div className="flex flex-wrap gap-2">
-              <input value={couponDraft.code} onChange={(e) => setCouponDraft({ ...couponDraft, code: e.target.value.toUpperCase() })} className="flex-1 min-w-32 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm uppercase" placeholder="CODE" />
-              <select value={couponDraft.type} onChange={(e) => setCouponDraft({ ...couponDraft, type: e.target.value })} className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm">
+              <input value={couponDraft.code} onChange={(e) => setCouponDraft({ ...couponDraft, code: e.target.value.toUpperCase() })} className="flex-1 min-w-32 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm uppercase" placeholder="CODE" />
+              <select value={couponDraft.type} onChange={(e) => setCouponDraft({ ...couponDraft, type: e.target.value })} className="bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm">
                 <option value="PERCENT">% ছাড়</option>
                 <option value="FLAT">৳ ছাড়</option>
                 <option value="FREE_DELIVERY">Free delivery</option>
               </select>
-              <input type="number" value={couponDraft.value} onChange={(e) => setCouponDraft({ ...couponDraft, value: Number(e.target.value) })} className="w-20 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Value" />
-              <input type="number" value={couponDraft.minOrder} onChange={(e) => setCouponDraft({ ...couponDraft, minOrder: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Min ৳" />
-              <button onClick={addCoupon} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold text-sm">+ Add</button>
+              <input type="number" value={couponDraft.value} onChange={(e) => setCouponDraft({ ...couponDraft, value: Number(e.target.value) })} className="w-20 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Value" />
+              <input type="number" value={couponDraft.minOrder} onChange={(e) => setCouponDraft({ ...couponDraft, minOrder: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Min ৳" />
+              <button onClick={addCoupon} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm">+ Add</button>
             </div>
-            <div className="divide-y divide-zinc-900 mt-2">
+            <div className="divide-y divide-zinc-200 mt-2">
               {coupons.map((c) => (
                 <div key={c.code} className="py-2.5 text-sm flex items-center gap-3">
                   <span className="font-bold mono">{c.code}</span>
@@ -300,7 +300,7 @@ export default function Admin() {
                     {c.minOrder ? ` · min ${fmt(c.minOrder)}` : ""}
                     {c.active ? "" : " · inactive"}
                   </span>
-                  <button onClick={() => deleteCoupon(c.code)} className="ml-auto px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900">🗑 Delete</button>
+                  <button onClick={() => deleteCoupon(c.code)} className="ml-auto px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100">🗑 Delete</button>
                 </div>
               ))}
             </div>
@@ -308,20 +308,20 @@ export default function Admin() {
         </div>
         <div>
           <h2 className="text-xl font-extrabold mb-3">Delivery Zones ({zones.length}) 🚚</h2>
-          <div className="bg-[#111114] border border-[#27272A] rounded-2xl p-3">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3">
             <div className="flex flex-wrap gap-2">
-              <input value={zoneDraft.name} onChange={(e) => setZoneDraft({ ...zoneDraft, name: e.target.value })} className="flex-1 min-w-32 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Zone name" />
-              <input type="number" value={zoneDraft.charge} onChange={(e) => setZoneDraft({ ...zoneDraft, charge: Number(e.target.value) })} className="w-24 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Charge ৳" />
-              <input type="number" value={zoneDraft.freeAbove} onChange={(e) => setZoneDraft({ ...zoneDraft, freeAbove: Number(e.target.value) })} className="w-28 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-sm" placeholder="Free ≥ ৳" />
-              <button onClick={addZone} className="px-3 py-1.5 rounded-lg bg-[#6366F1] font-bold text-sm">+ Add</button>
+              <input value={zoneDraft.name} onChange={(e) => setZoneDraft({ ...zoneDraft, name: e.target.value })} className="flex-1 min-w-32 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Zone name" />
+              <input type="number" value={zoneDraft.charge} onChange={(e) => setZoneDraft({ ...zoneDraft, charge: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Charge ৳" />
+              <input type="number" value={zoneDraft.freeAbove} onChange={(e) => setZoneDraft({ ...zoneDraft, freeAbove: Number(e.target.value) })} className="w-28 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Free ≥ ৳" />
+              <button onClick={addZone} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm">+ Add</button>
             </div>
-            <div className="divide-y divide-zinc-900 mt-2">
+            <div className="divide-y divide-zinc-200 mt-2">
               {zones.map((z) => (
                 <div key={z.id} className="py-2.5 text-sm flex items-center gap-3">
                   <span className="flex-1">{z.name}</span>
-                  <span className="text-[#06B6D4] font-bold">{fmt(z.charge)}</span>
+                  <span className="text-[#D97706] font-bold">{fmt(z.charge)}</span>
                   <span className="text-zinc-500 text-xs">{z.freeAbove ? `free ≥ ${fmt(z.freeAbove)}` : "no free"}</span>
-                  <button onClick={() => deleteZone(z)} className="px-2 py-1 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900">🗑 Delete</button>
+                  <button onClick={() => deleteZone(z)} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100">🗑 Delete</button>
                 </div>
               ))}
             </div>

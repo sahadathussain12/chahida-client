@@ -14,10 +14,10 @@ export function ProductCard({ x }: { x: Product }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       whileHover={{ y: -5 }}
-      className="group bg-[#111114] border border-[#27272A] rounded-2xl p-3 sm:p-4 hover:border-[#6366F1]/70 hover:shadow-xl hover:shadow-indigo-950/60 transition-shadow"
+      className="group bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3 sm:p-4 hover:border-[#7C3AED]/70 hover:shadow-xl hover:shadow-indigo-950/60 transition-shadow"
     >
       <Link href={`/product/${x.slug}`}>
-        <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-zinc-900">
+        <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-white">
           <Image
             src={x.image}
             alt={x.title}
@@ -49,7 +49,7 @@ export function ProductCard({ x }: { x: Product }) {
         <span className="text-zinc-500">স্টক {x.stock}</span>
       </div>
       <div className="flex items-end justify-between mt-2 gap-2">
-        <p className="text-base sm:text-lg font-extrabold text-[#06B6D4]">
+        <p className="text-base sm:text-lg font-extrabold text-[#D97706]">
           {fmt(priceOf(x))}
           {x.discountPrice && (
             <span className="block sm:inline text-xs text-zinc-500 line-through sm:ml-1.5">
@@ -59,7 +59,7 @@ export function ProductCard({ x }: { x: Product }) {
         </p>
         <button
           onClick={() => add(x.id)}
-          className="bg-[#6366F1] hover:bg-indigo-500 active:scale-95 transition rounded-xl px-3 sm:px-3.5 py-2 text-sm font-bold shrink-0"
+          className="bg-[#7C3AED] hover:bg-indigo-500 active:scale-95 transition rounded-xl px-3 sm:px-3.5 py-2 text-sm font-bold shrink-0"
         >
           Add 🛒
         </button>
@@ -71,11 +71,11 @@ export function ProductCard({ x }: { x: Product }) {
 // Loading placeholder with the same shape as a product card.
 export function ProductCardSkeleton() {
   return (
-    <div className="bg-[#111114] border border-[#27272A] rounded-2xl p-3 sm:p-4 animate-pulse">
-      <div className="aspect-[4/3] rounded-xl bg-zinc-800/80" />
-      <div className="mt-3 h-4 rounded bg-zinc-800/80 w-4/5" />
-      <div className="mt-2 h-3 rounded bg-zinc-800/60 w-2/5" />
-      <div className="mt-4 h-6 rounded bg-zinc-800/80 w-1/2" />
+    <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3 sm:p-4 animate-pulse">
+      <div className="aspect-[4/3] rounded-xl bg-white/80" />
+      <div className="mt-3 h-4 rounded bg-white/80 w-4/5" />
+      <div className="mt-2 h-3 rounded bg-zinc-100/70 w-2/5" />
+      <div className="mt-4 h-6 rounded bg-white/80 w-1/2" />
     </div>
   );
 }

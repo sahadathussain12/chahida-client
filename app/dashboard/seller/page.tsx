@@ -29,7 +29,7 @@ const emptyStats: SellerStats = {
 };
 
 const inputCls =
-  "w-full rounded-xl bg-zinc-900/70 border border-[#27272A] px-3 py-2.5 text-sm outline-none focus:border-[#6366F1] placeholder:text-zinc-500";
+  "w-full rounded-xl bg-white/80 border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:border-[#7C3AED] placeholder:text-zinc-500";
 
 const emptyForm = {
   title: "",
@@ -158,14 +158,14 @@ export default function SellerDashboard() {
   if (!user) {
     return (
       <div className="max-w-xl mx-auto px-4 py-14 text-center">
-        <div className="bg-[#111114] border border-[#27272A] rounded-3xl p-8">
+        <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-8">
           <h1 className="text-2xl font-extrabold">Seller Dashboard 🏪</h1>
           <p className="text-zinc-400 mt-2">পণ্য যোগ করতে আগে Seller account দিয়ে login করুন।</p>
           <div className="flex justify-center gap-3 mt-6">
-            <Link href="/login" className="rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
+            <Link href="/login" className="rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
               Login
             </Link>
-            <Link href="/register" className="rounded-xl px-5 py-2.5 font-bold bg-zinc-800">
+            <Link href="/register" className="rounded-xl px-5 py-2.5 font-bold bg-zinc-100">
               Seller Register
             </Link>
           </div>
@@ -177,12 +177,12 @@ export default function SellerDashboard() {
   if (!canSell) {
     return (
       <div className="max-w-xl mx-auto px-4 py-14 text-center">
-        <div className="bg-[#111114] border border-[#27272A] rounded-3xl p-8">
+        <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-8">
           <h1 className="text-2xl font-extrabold">Seller account লাগবে 🏪</h1>
           <p className="text-zinc-400 mt-2">
             আপনার বর্তমান account Customer। পণ্য বিক্রি করতে Seller হিসেবে নতুন account তৈরি করুন।
           </p>
-          <Link href="/register" className="inline-block mt-6 rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#6366F1] to-[#06B6D4]">
+          <Link href="/register" className="inline-block mt-6 rounded-xl px-5 py-2.5 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706]">
             Seller Register
           </Link>
         </div>
@@ -210,14 +210,14 @@ export default function SellerDashboard() {
             {user.role === "ADMIN" ? " · সব seller-এর product দেখা যাচ্ছে" : " · শুধু আপনার product"}
           </p>
         </div>
-        <button onClick={load} disabled={loading} className="rounded-xl bg-zinc-800 px-4 py-2 text-sm font-bold disabled:opacity-60">
+        <button onClick={load} disabled={loading} className="rounded-xl bg-zinc-100 px-4 py-2 text-sm font-bold disabled:opacity-60">
           {loading ? "লোড হচ্ছে…" : "↻ Refresh"}
         </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 mt-6">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-[#111114] border border-[#27272A] rounded-2xl p-4">
+          <div key={label} className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-4">
             <p className="text-xs text-zinc-400">{label}</p>
             <p className="text-2xl font-extrabold mt-1">{value}</p>
           </div>
@@ -225,7 +225,7 @@ export default function SellerDashboard() {
       </div>
 
       <div className="grid lg:grid-cols-[380px_1fr] gap-6 mt-10 items-start">
-        <form onSubmit={addProduct} className="bg-[#111114] border border-[#27272A] rounded-3xl p-5 space-y-3">
+        <form onSubmit={addProduct} className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-5 space-y-3">
           <h2 className="text-xl font-extrabold">নতুন Product যোগ করুন</h2>
           <input
             className={inputCls}
@@ -287,7 +287,7 @@ export default function SellerDashboard() {
           </label>
           <button
             disabled={busy}
-            className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#6366F1] to-[#06B6D4] disabled:opacity-60"
+            className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706] disabled:opacity-60"
           >
             {busy ? "অপেক্ষা করুন…" : "+ Product যোগ করুন"}
           </button>
@@ -297,7 +297,7 @@ export default function SellerDashboard() {
           <h2 className="text-xl font-extrabold mb-3">
             {user.role === "ADMIN" ? "সব Product" : "আমার Product"} ({products.length})
           </h2>
-          <div className="bg-[#111114] border border-[#27272A] rounded-3xl divide-y divide-zinc-900 overflow-hidden">
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl divide-y divide-zinc-200 overflow-hidden">
             {products.length === 0 && (
               <p className="p-5 text-zinc-500 text-sm">এখনো কোনো product নেই — বাম পাশের form দিয়ে প্রথম product যোগ করুন।</p>
             )}
@@ -313,7 +313,7 @@ export default function SellerDashboard() {
                       className="w-13 h-13 rounded-xl object-cover shrink-0"
                     />
                   ) : (
-                    <span className="w-13 h-13 rounded-xl bg-zinc-900 grid place-items-center text-2xl shrink-0">
+                    <span className="w-13 h-13 rounded-xl bg-white grid place-items-center text-2xl shrink-0">
                       {product.emoji || "🛍️"}
                     </span>
                   )}
@@ -324,14 +324,14 @@ export default function SellerDashboard() {
                       {product.warrantyMonths ? ` · warranty ${product.warrantyMonths} মাস` : ""}
                     </p>
                   </div>
-                  <span className="text-[#06B6D4] font-bold">{fmt(product.discountPrice ?? product.price)}</span>
-                  <button onClick={() => startEdit(product)} className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">
+                  <span className="text-[#D97706] font-bold">{fmt(product.discountPrice ?? product.price)}</span>
+                  <button onClick={() => startEdit(product)} className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200">
                     ✏️ Edit
                   </button>
                   <button
                     onClick={() => removeProduct(product)}
                     disabled={busy}
-                    className="px-2.5 py-1.5 rounded-lg bg-red-950 text-[#EF4444] hover:bg-red-900 disabled:opacity-60"
+                    className="px-2.5 py-1.5 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60"
                   >
                     🗑 Delete
                   </button>
@@ -352,10 +352,10 @@ export default function SellerDashboard() {
                     <input className={inputCls} type="url" value={editForm.image} onChange={(e) => setEditForm({ ...editForm, image: e.target.value })} placeholder="Image URL" />
                     <input className={inputCls} type="number" min="0" max="120" value={editForm.warrantyMonths} onChange={(e) => setEditForm({ ...editForm, warrantyMonths: e.target.value })} placeholder="Warranty months" />
                     <div className="flex gap-2 sm:col-span-2">
-                      <button onClick={() => saveEdit(product)} disabled={busy} className="px-4 py-2 rounded-lg bg-[#6366F1] font-bold disabled:opacity-60">
+                      <button onClick={() => saveEdit(product)} disabled={busy} className="px-4 py-2 rounded-lg bg-[#7C3AED] font-bold disabled:opacity-60">
                         Save
                       </button>
-                      <button onClick={() => setEditingId(null)} className="px-4 py-2 rounded-lg bg-zinc-800">
+                      <button onClick={() => setEditingId(null)} className="px-4 py-2 rounded-lg bg-zinc-100">
                         Cancel
                       </button>
                     </div>
