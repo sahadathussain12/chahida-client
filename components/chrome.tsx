@@ -24,6 +24,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 import { whatsappLink, WHATSAPP_NUMBER, WHATSAPP_IS_DEMO } from "./whatsapp";
+import { Spinner } from "./spinner";
 const MOBILE_MENU_LINKS = [
   { href: "/", label: "Home", Icon: FiHome },
   { href: "/#categories", label: "Shop / Categories", Icon: FiGrid },
@@ -283,7 +284,7 @@ export function Nav() {
   );
 }
 export function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, setQty, cartTotal, product } = useStore();
+  const { ready, cart, cartOpen, setCartOpen, setQty, cartTotal, product } = useStore();
   return (
     <AnimatePresence>
       {cartOpen && (
@@ -308,7 +309,8 @@ export function CartDrawer() {
               </button>
             </div>
             <div className="flex-1 overflow-auto mt-4 space-y-3">
-              {cart.length === 0 && (
+              {!ready && <Spinner label="কার্ট লোড হচ্ছে…" />}
+              {ready && cart.length === 0 && (
                 <p className="text-zinc-400 text-sm">কার্ট খালি। পছন্দের পণ্য যোগ করুন।</p>
               )}
               {cart.map((i) => {

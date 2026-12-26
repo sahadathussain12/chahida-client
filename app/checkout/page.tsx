@@ -14,6 +14,7 @@ import {
   validateCouponLocal,
 } from "@/lib/commerce";
 import { useStore } from "@/components/store";
+import { Spinner, ButtonSpinner } from "@/components/spinner";
 import { toast } from "react-toastify";
 const METHODS = [
   { id: "BKASH", name: "bKash", emoji: "🩷", note: "মোবাইল ব্যাংকিং" },
@@ -39,9 +40,13 @@ export default function Checkout() {
   const [zones, setZones] = useState<DeliveryZone[]>(SEED_ZONES);
   const [couponInput, setCouponInput] = useState("");
   const [applied, setApplied] = useState<{ code: string; discount: number; freeDelivery: boolean } | null>(null);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [couponBusy, setCouponBusy] = useState(false);
   useEffect(() => {
-    apiFetch("/api/coupons").then((d) => d.coupons?.length && setCoupons(d.coupons)).catch(() => {});
-    apiFetch("/api/zones").then((d) => d.zones?.length && setZones(d.zones)).catch(() => {});
+    Promise.allSettled([
+      apiFetch("/api/coupons").then((d) => d.coupons?.length && setCoupons(d.coupons)),
+      apiFetch("/api/zones").then((d) => d.zones?.length && setZones(d.zones)),
+    ]).finally(() => setDataLoading(false));
   }, []);
   const zone = zones.find((z) => z.id === form.zone) || zones[0];
   const discount = applied ? Math.min(applied.discount, cartTotal) : 0;
@@ -51,6 +56,7 @@ export default function Checkout() {
   const applyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
     if (!code) return toast.error("Coupon code লিখুন");
+    setCouponBusy(true);
     try {
       const d = await apiFetch("/api/coupons/validate", {
         method: "POST",
@@ -64,6 +70,8 @@ export default function Checkout() {
       if (!local.valid) return toast.error(local.error || "Coupon কাজ করছে না");
       setApplied({ code, discount: local.discount || 0, freeDelivery: !!local.freeDelivery });
       toast.success(`Coupon applied ✅ ${code} (preview)`);
+    } finally {
+      setCouponBusy(false);
     }
   };
   const submit = async (e: React.FormEvent) => {
@@ -132,7 +140,7 @@ export default function Checkout() {
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Checkout</h1>
       {!ready ? (
-        <p className="text-zinc-400 mt-6">কার্ট লোড হচ্ছে…</p>
+        <div className="mt-10"><Spinner size="lg" label="কার্ট লোড হচ্ছে…" /></div>
       ) : cart.length === 0 ? (
         <p className="text-zinc-400 mt-6">
           কার্ট খালি।{" "}
@@ -209,6 +217,7 @@ export default function Checkout() {
           </div>
           <div className="md:col-span-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 h-fit">
             <h2 className="font-bold mb-3">Order Summary</h2>
+            {dataLoading && <p className="mb-3"><Spinner size="sm" label="Coupon ও delivery zone লোড হচ্ছে…" /></p>}
             {cart.map((i) => {
               const x = product(i.id);
               if (!x) return null;
@@ -245,9 +254,10 @@ export default function Checkout() {
               <button
                 type="button"
                 onClick={applyCoupon}
-                className="px-4 rounded-xl bg-[#7C3AED] font-bold text-sm"
+                disabled={couponBusy}
+                className="px-4 rounded-xl bg-[#7C3AED] font-bold text-sm disabled:opacity-60 inline-flex items-center gap-2"
               >
-                Apply
+                {couponBusy ? <><ButtonSpinner /> যাচাই…</> : "Apply"}
               </button>
             </div>
             {applied && (
@@ -267,7 +277,7 @@ export default function Checkout() {
               disabled={busy}
               className="w-full mt-4 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3.5 font-bold disabled:opacity-50"
             >
-              {busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন →"}
+              {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> অর্ডার হচ্ছে…</span> : "অর্ডার করুন →"}
             </button>
           </div>
         </form>

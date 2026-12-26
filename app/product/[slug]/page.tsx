@@ -7,6 +7,7 @@ import { PRODUCTS, fmt, priceOf } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { useAuth } from "@/components/auth-provider";
+import { PageSpinner } from "@/components/spinner";
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { add, setCartOpen } = useStore();
@@ -19,7 +20,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       router.replace(`/login?next=${encodeURIComponent(`/product/${slug}`)}`);
   }, [ready, user, slug, router]);
   if (!ready || !user)
-    return <p className="text-center py-20 text-zinc-400">Login যাচাই হচ্ছে…</p>;
+    return <PageSpinner label="Login যাচাই হচ্ছে…" />;
   const x = PRODUCTS.find((p) => p.slug === slug);
   if (!x)
     return (

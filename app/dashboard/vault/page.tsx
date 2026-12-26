@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { fmt } from "@/lib/data";
 import { useStore } from "@/components/store";
+import { Spinner } from "@/components/spinner";
 export default function Vault() {
   const { ready, orders } = useStore();
   // Memo + warranty for PAID orders and Cash-on-Delivery orders (COD is
@@ -28,7 +29,7 @@ export default function Vault() {
         ডিজিটাল মেমো আর ওয়ারেন্টির মেয়াদ — কাগজ হারালেও এখানে থাকবে। মেয়াদ শেষের ৭ দিন আগে n8n
         reminder পাঠাবে।
       </p>
-      {!ready && <p className="text-zinc-400 mt-8">লোড হচ্ছে…</p>}
+      {!ready && <div className="mt-10"><Spinner size="lg" label="Vault লোড হচ্ছে…" /></div>}
       {ready && paid.length === 0 && (
         <p className="text-zinc-400 mt-8">
           PAID বা Cash on Delivery অর্ডার হলে এখানে মেমো তৈরি হবে।{" "}

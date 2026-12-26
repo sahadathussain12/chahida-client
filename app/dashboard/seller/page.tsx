@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "@/components/auth-provider";
 import { apiFetch } from "@/lib/api";
 import { CATEGORIES, Product, fmt } from "@/lib/data";
+import { PageSpinner, Spinner, ButtonSpinner } from "@/components/spinner";
 
 type SellerStats = {
   productCount: number;
@@ -152,7 +153,7 @@ export default function SellerDashboard() {
   }
 
   if (!ready) {
-    return <div className="max-w-7xl mx-auto px-4 py-12 text-zinc-400">লোড হচ্ছে…</div>;
+    return <PageSpinner label="Seller dashboard লোড হচ্ছে…" />;
   }
 
   if (!user) {
@@ -210,8 +211,8 @@ export default function SellerDashboard() {
             {user.role === "ADMIN" ? " · সব seller-এর product দেখা যাচ্ছে" : " · শুধু আপনার product"}
           </p>
         </div>
-        <button onClick={load} disabled={loading} className="rounded-xl bg-zinc-100 px-4 py-2 text-sm font-bold disabled:opacity-60">
-          {loading ? "লোড হচ্ছে…" : "↻ Refresh"}
+        <button onClick={load} disabled={loading} className="rounded-xl bg-zinc-100 px-4 py-2 text-sm font-bold disabled:opacity-60 inline-flex items-center gap-2">
+          {loading ? <><Spinner size="sm" /> লোড হচ্ছে…</> : "↻ Refresh"}
         </button>
       </div>
 
@@ -289,7 +290,7 @@ export default function SellerDashboard() {
             disabled={busy}
             className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706] disabled:opacity-60"
           >
-            {busy ? "অপেক্ষা করুন…" : "+ Product যোগ করুন"}
+            {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> অপেক্ষা করুন…</span> : "+ Product যোগ করুন"}
           </button>
         </form>
 
@@ -298,7 +299,10 @@ export default function SellerDashboard() {
             {user.role === "ADMIN" ? "সব Product" : "আমার Product"} ({products.length})
           </h2>
           <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl divide-y divide-zinc-200 overflow-hidden">
-            {products.length === 0 && (
+            {loading && (
+              <p className="p-5"><Spinner label="Product লোড হচ্ছে…" /></p>
+            )}
+            {!loading && products.length === 0 && (
               <p className="p-5 text-zinc-500 text-sm">এখনো কোনো product নেই — বাম পাশের form দিয়ে প্রথম product যোগ করুন।</p>
             )}
             {products.map((product) => (
@@ -333,7 +337,7 @@ export default function SellerDashboard() {
                     disabled={busy}
                     className="px-2.5 py-1.5 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60"
                   >
-                    🗑 Delete
+                    {busy ? <Spinner size="sm" /> : "🗑 Delete"}
                   </button>
                 </div>
 
@@ -352,8 +356,8 @@ export default function SellerDashboard() {
                     <input className={inputCls} type="url" value={editForm.image} onChange={(e) => setEditForm({ ...editForm, image: e.target.value })} placeholder="Image URL" />
                     <input className={inputCls} type="number" min="0" max="120" value={editForm.warrantyMonths} onChange={(e) => setEditForm({ ...editForm, warrantyMonths: e.target.value })} placeholder="Warranty months" />
                     <div className="flex gap-2 sm:col-span-2">
-                      <button onClick={() => saveEdit(product)} disabled={busy} className="px-4 py-2 rounded-lg bg-[#7C3AED] font-bold disabled:opacity-60">
-                        Save
+                      <button onClick={() => saveEdit(product)} disabled={busy} className="px-4 py-2 rounded-lg bg-[#7C3AED] font-bold disabled:opacity-60 inline-flex items-center gap-2">
+                        {busy ? <><ButtonSpinner /> Save হচ্ছে…</> : "Save"}
                       </button>
                       <button onClick={() => setEditingId(null)} className="px-4 py-2 rounded-lg bg-zinc-100">
                         Cancel

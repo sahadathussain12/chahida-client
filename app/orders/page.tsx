@@ -4,6 +4,8 @@ import Link from "next/link";
 import { fmt } from "@/lib/data";
 import { useStore } from "@/components/store";
 import { toast } from "react-toastify";
+import { useState } from "react";
+import { Spinner, ButtonSpinner } from "@/components/spinner";
 const badge = (s: string) =>
   s === "PAID" || s === "DELIVERED"
     ? "bg-emerald-50 text-[#10B981]"
@@ -12,7 +14,9 @@ const badge = (s: string) =>
       : "bg-zinc-100 text-zinc-700";
 export default function Orders() {
   const { ready, orders, updateOrder, notify } = useStore();
+  const [paying, setPaying] = useState<string | null>(null);
   const payNow = async (orderNumber: string, method: string) => {
+    setPaying(orderNumber);
     // Preview: simulates the server webhook confirming payment (idempotent).
     try {
       const data = await apiFetch("/api/webhooks/payment", {
@@ -34,12 +38,14 @@ export default function Orders() {
       toast.success("পেমেন্ট সফল (preview webhook) ✅");
     } catch {
       toast.error("পেমেন্ট ব্যর্থ, আবার চেষ্টা করুন");
+    } finally {
+      setPaying(null);
     }
   };
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">My Orders 📦</h1>
-      {!ready && <p className="text-zinc-400 mt-6">অর্ডার লোড হচ্ছে…</p>}
+      {!ready && <div className="mt-10"><Spinner size="lg" label="অর্ডার লোড হচ্ছে…" /></div>}
       {ready && orders.length === 0 && (
         <p className="text-zinc-400 mt-6">
           এখনো অর্ডার নেই।{" "}
@@ -91,9 +97,10 @@ export default function Orders() {
               {o.paymentStatus === "UNPAID" && o.paymentMethod !== "COD" && (
                 <button
                   onClick={() => payNow(o.orderNumber, o.paymentMethod)}
-                  className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2 font-bold"
+                  disabled={paying === o.orderNumber}
+                  className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2 font-bold disabled:opacity-60 inline-flex items-center gap-2"
                 >
-                  Pay Now 💳
+                  {paying === o.orderNumber ? <><ButtonSpinner /> পেমেন্ট হচ্ছে…</> : "Pay Now 💳"}
                 </button>
               )}
               {o.paymentMethod === "COD" && o.paymentStatus !== "PAID" && (

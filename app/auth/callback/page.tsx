@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { API_URL } from "@/lib/api";
 import { useAuth } from "@/components/auth-provider";
+import { Spinner } from "@/components/spinner";
 
 // Landing page after Google login. The server redirects here with our JWT
 // in the URL fragment (#token=...). We verify it via /api/auth/me, save the
@@ -58,7 +59,7 @@ export default function AuthCallbackPage() {
           </a>
         </>
       ) : (
-        <p className="text-zinc-400">Google login হচ্ছে, অপেক্ষা করুন…</p>
+        <Spinner size="lg" label="Google login হচ্ছে, অপেক্ষা করুন…" />
       )}
     </div>
   );

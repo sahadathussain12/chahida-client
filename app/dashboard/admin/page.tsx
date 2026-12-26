@@ -6,9 +6,14 @@ import { PRODUCTS, fmt, Product, Order } from "@/lib/data";
 import { toast } from "react-toastify";
 import { useStore } from "@/components/store";
 import { Coupon, DeliveryZone, SEED_COUPONS, SEED_ZONES } from "@/lib/commerce";
+import { Spinner, ButtonSpinner } from "@/components/spinner";
 export default function Admin() {
   const { orders: localOrders, updateOrder } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => { apiFetch("/api/analytics").then((d) => setAnalytics(d.analytics)).catch(() => {}); }, []);
   // Server orders (admin login) merged over local preview orders, so an order
   // placed on another browser/device also shows here.
   const [serverOrders, setServerOrders] = useState<Order[]>([]);
@@ -17,6 +22,7 @@ export default function Admin() {
     ...localOrders.filter((o) => !serverOrders.some((s) => s.orderNumber === o.orderNumber)),
   ];
   const changeStatus = async (o: Order, orderStatus: string) => {
+    setBusy("status-" + o.orderNumber);
     // COD collected at delivery: DELIVERED also means the cash was paid.
     const paymentStatus =
       orderStatus === "DELIVERED" && o.paymentMethod === "COD" ? "PAID" : undefined;
@@ -36,6 +42,8 @@ export default function Admin() {
       toast.success(`${o.orderNumber} → ${orderStatus} ✓ (server)`);
     } catch {
       toast.success(`${o.orderNumber} → ${orderStatus} ✓ (local preview)`);
+    } finally {
+      setBusy(null);
     }
   };
   // Products: local copy so edit/delete works even when server is offline.
@@ -48,25 +56,31 @@ export default function Admin() {
     setDraft({ title: x.title, price: x.discountPrice ?? x.price, stock: x.stock });
   };
   const saveEdit = async (id: string) => {
+    setBusy("save-" + id);
     setProducts((ps) =>
       ps.map((x) => (x.id === id ? { ...x, title: draft.title, price: draft.price, discountPrice: undefined, stock: draft.stock } : x)),
     );
-    setEditing(null);
     try {
       await apiFetch(`/api/products/${id}`, { method: "PUT", body: JSON.stringify(draft) });
       toast.success("Product updated ✓ (server)");
     } catch {
       toast.success("Product updated ✓ (local preview)");
+    } finally {
+      setBusy(null);
+      setEditing(null);
     }
   };
   const deleteProduct = async (x: Product) => {
     if (!confirm(`"${x.title}" delete করবেন?`)) return;
+    setBusy("del-" + x.id);
     setProducts((ps) => ps.filter((p) => p.id !== x.id));
     try {
       await apiFetch(`/api/products/${x.id}`, { method: "DELETE" });
       toast.success("Product deleted ✓ (server)");
     } catch {
       toast.success("Product deleted ✓ (local preview)");
+    } finally {
+      setBusy(null);
     }
   };
   // Coupons + zones: server first, seed fallback; add/delete update locally
@@ -89,6 +103,7 @@ export default function Admin() {
       minOrder: Number(couponDraft.minOrder) || 0,
       active: true,
     };
+    setBusy("add-coupon");
     setCoupons((cs) => [coupon, ...cs.filter((c) => c.code !== code)]);
     setCouponDraft({ ...couponDraft, code: "" });
     try {
@@ -96,16 +111,21 @@ export default function Admin() {
       toast.success("Coupon added ✓ (server)");
     } catch {
       toast.success("Coupon added ✓ (local preview — admin login + server লাগবে save করতে)");
+    } finally {
+      setBusy(null);
     }
   };
   const deleteCoupon = async (code: string) => {
     if (!confirm(`Coupon "${code}" delete করবেন?`)) return;
+    setBusy("del-coupon-" + code);
     setCoupons((cs) => cs.filter((c) => c.code !== code));
     try {
       await apiFetch(`/api/coupons/${code}`, { method: "DELETE" });
       toast.success("Coupon deleted ✓ (server)");
     } catch {
       toast.success("Coupon deleted ✓ (local preview)");
+    } finally {
+      setBusy(null);
     }
   };
   const addZone = async () => {
@@ -116,6 +136,7 @@ export default function Admin() {
       charge: Number(zoneDraft.charge) || 0,
       freeAbove: Number(zoneDraft.freeAbove) > 0 ? Number(zoneDraft.freeAbove) : null,
     };
+    setBusy("add-zone");
     setZones((zs) => [...zs, zone]);
     setZoneDraft({ name: "", charge: 60, freeAbove: 0 });
     try {
@@ -124,16 +145,21 @@ export default function Admin() {
       toast.success("Zone added ✓ (server)");
     } catch {
       toast.success("Zone added ✓ (local preview — admin login + server লাগবে save করতে)");
+    } finally {
+      setBusy(null);
     }
   };
   const deleteZone = async (z: DeliveryZone) => {
     if (!confirm(`Zone "${z.name}" delete করবেন?`)) return;
+    setBusy("del-zone-" + z.id);
     setZones((zs) => zs.filter((x) => x.id !== z.id));
     try {
       await apiFetch(`/api/zones/${z.id}`, { method: "DELETE" });
       toast.success("Zone deleted ✓ (server)");
     } catch {
       toast.success("Zone deleted ✓ (local preview)");
+    } finally {
+      setBusy(null);
     }
   };
   useEffect(() => {
@@ -142,7 +168,8 @@ export default function Admin() {
         setLogs(d.syncLogs || []);
         if (Array.isArray(d.orders)) setServerOrders(d.orders);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localOrders.length]);
   const revenue = orders
@@ -164,6 +191,17 @@ export default function Admin() {
       <p className="text-zinc-500 text-sm mt-1">
         Preview ডেটা (browser localStorage + seed)। MongoDB URI বসালে live ডেটা আসবে।
       </p>
+      {loading && <p className="mt-4"><Spinner label="Server থেকে order ও analytics লোড হচ্ছে…" /></p>}
+      {analytics && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          {[["Server Order", analytics.orderCount], ["Revenue", fmt(analytics.revenue)], ["Paid Revenue", fmt(analytics.paidRevenue)], ["User", analytics.userCount]].map(([label, v]) => (
+            <div key={label as string} className="bg-violet-50 border border-violet-200 rounded-2xl p-4">
+              <p className="text-xs text-zinc-500">{label} (server)</p>
+              <p className="text-2xl font-extrabold mt-1">{v}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mt-6">
         {kpis.map(([label, v]) => (
           <div
@@ -208,15 +246,19 @@ export default function Admin() {
                 </td>
                 <td className="p-3">{o.orderStatus}</td>
                 <td className="p-3">
+                  <span className="inline-flex items-center gap-2">
                   <select
                     value={o.orderStatus}
+                    disabled={busy === "status-" + o.orderNumber}
                     onChange={(e) => changeStatus(o, e.target.value)}
-                    className="bg-white border border-zinc-200 rounded-lg px-2 py-1.5"
+                    className="bg-white border border-zinc-200 rounded-lg px-2 py-1.5 disabled:opacity-60"
                   >
                     {["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => (
                       <option key={s}>{s}</option>
                     ))}
                   </select>
+                  {busy === "status-" + o.orderNumber && <Spinner size="sm" />}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -237,14 +279,14 @@ export default function Admin() {
                     স্টক {x.stock}
                   </span>
                   <button onClick={() => startEdit(x)} className="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200" title="Edit">✏️ Edit</button>
-                  <button onClick={() => deleteProduct(x)} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100" title="Delete">🗑 Delete</button>
+                  <button onClick={() => deleteProduct(x)} disabled={busy === "del-" + x.id} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60" title="Delete">{busy === "del-" + x.id ? <Spinner size="sm" /> : "🗑 Delete"}</button>
                 </div>
                 {editing === x.id && (
                   <div className="flex flex-wrap gap-2 mt-3">
                     <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="flex-1 min-w-40 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Title" />
                     <input type="number" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} className="w-28 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Price ৳" />
                     <input type="number" value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5" placeholder="Stock" />
-                    <button onClick={() => saveEdit(x.id)} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold">Save</button>
+                    <button onClick={() => saveEdit(x.id)} disabled={busy === "save-" + x.id} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold disabled:opacity-60 inline-flex items-center gap-2">{busy === "save-" + x.id ? <><ButtonSpinner /> Save…</> : "Save"}</button>
                     <button onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-zinc-100">Cancel</button>
                   </div>
                 )}
@@ -289,7 +331,7 @@ export default function Admin() {
               </select>
               <input type="number" value={couponDraft.value} onChange={(e) => setCouponDraft({ ...couponDraft, value: Number(e.target.value) })} className="w-20 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Value" />
               <input type="number" value={couponDraft.minOrder} onChange={(e) => setCouponDraft({ ...couponDraft, minOrder: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Min ৳" />
-              <button onClick={addCoupon} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm">+ Add</button>
+              <button onClick={addCoupon} disabled={busy === "add-coupon"} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm disabled:opacity-60 inline-flex items-center gap-2">{busy === "add-coupon" ? <><ButtonSpinner /> Add…</> : "+ Add"}</button>
             </div>
             <div className="divide-y divide-zinc-200 mt-2">
               {coupons.map((c) => (
@@ -300,7 +342,7 @@ export default function Admin() {
                     {c.minOrder ? ` · min ${fmt(c.minOrder)}` : ""}
                     {c.active ? "" : " · inactive"}
                   </span>
-                  <button onClick={() => deleteCoupon(c.code)} className="ml-auto px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100">🗑 Delete</button>
+                  <button onClick={() => deleteCoupon(c.code)} disabled={busy === "del-coupon-" + c.code} className="ml-auto px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60">{busy === "del-coupon-" + c.code ? <Spinner size="sm" /> : "🗑 Delete"}</button>
                 </div>
               ))}
             </div>
@@ -313,7 +355,7 @@ export default function Admin() {
               <input value={zoneDraft.name} onChange={(e) => setZoneDraft({ ...zoneDraft, name: e.target.value })} className="flex-1 min-w-32 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Zone name" />
               <input type="number" value={zoneDraft.charge} onChange={(e) => setZoneDraft({ ...zoneDraft, charge: Number(e.target.value) })} className="w-24 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Charge ৳" />
               <input type="number" value={zoneDraft.freeAbove} onChange={(e) => setZoneDraft({ ...zoneDraft, freeAbove: Number(e.target.value) })} className="w-28 bg-white border border-zinc-200 rounded-lg px-2 py-1.5 text-sm" placeholder="Free ≥ ৳" />
-              <button onClick={addZone} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm">+ Add</button>
+              <button onClick={addZone} disabled={busy === "add-zone"} className="px-3 py-1.5 rounded-lg bg-[#7C3AED] font-bold text-sm disabled:opacity-60 inline-flex items-center gap-2">{busy === "add-zone" ? <><ButtonSpinner /> Add…</> : "+ Add"}</button>
             </div>
             <div className="divide-y divide-zinc-200 mt-2">
               {zones.map((z) => (
@@ -321,7 +363,7 @@ export default function Admin() {
                   <span className="flex-1">{z.name}</span>
                   <span className="text-[#D97706] font-bold">{fmt(z.charge)}</span>
                   <span className="text-zinc-500 text-xs">{z.freeAbove ? `free ≥ ${fmt(z.freeAbove)}` : "no free"}</span>
-                  <button onClick={() => deleteZone(z)} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100">🗑 Delete</button>
+                  <button onClick={() => deleteZone(z)} disabled={busy === "del-zone-" + z.id} className="px-2 py-1 rounded-lg bg-red-50 text-[#EF4444] hover:bg-red-100 disabled:opacity-60">{busy === "del-zone-" + z.id ? <Spinner size="sm" /> : "🗑 Delete"}</button>
                 </div>
               ))}
             </div>

@@ -6,6 +6,7 @@ import { agentReply, ChatTurn, QUICK_CHIPS } from "@/lib/agent";
 import { API_URL } from "@/lib/api";
 import { PRODUCTS, fmt, priceOf } from "@/lib/data";
 import { useStore } from "./store";
+import { Spinner, ButtonSpinner } from "./spinner";
 import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -486,7 +487,8 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
 
         {typing && (
           <div>
-            <div className="inline-flex items-center gap-1 bg-zinc-100 rounded-2xl rounded-bl-md px-3.5 py-3">
+            <div className="inline-flex items-center gap-2 bg-zinc-100 rounded-2xl rounded-bl-md px-3.5 py-3">
+              <Spinner size="sm" />
               <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:0ms]" />
               <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:150ms]" />
               <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:300ms]" />
@@ -533,8 +535,8 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
           placeholder={listening ? "শুনছি… বলুন 🎙️" : "বাংলা / Banglish-এ লিখুন…"}
           className="flex-1 bg-white border border-zinc-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7C3AED]"
         />
-        <button disabled={typing} className="bg-[#7C3AED] disabled:opacity-50 rounded-xl px-3.5">
-          <FiSend />
+        <button disabled={typing} className="bg-[#7C3AED] disabled:opacity-50 rounded-xl px-3.5" aria-label="পাঠান">
+          {typing ? <ButtonSpinner /> : <FiSend />}
         </button>
       </form>
     </div>

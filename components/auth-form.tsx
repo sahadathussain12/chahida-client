@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { FaGoogle } from "react-icons/fa";
 import { API_URL } from "@/lib/api";
 import { useAuth } from "./auth-provider";
+import { ButtonSpinner, Spinner } from "./spinner";
 
 // Google login (OAuth redirect flow): when NEXT_PUBLIC_GOOGLE_CLIENT_ID is
 // set, the button links to the server's GET /api/auth/google, which sends
@@ -27,6 +28,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const { login } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const [nextPath, setNextPath] = useState("");
 
@@ -95,11 +97,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <a
             href={`${API_URL}/api/auth/google`}
             onClick={() => {
+              setGoogleBusy(true);
               if (nextPath) sessionStorage.setItem("chahida-next", nextPath);
             }}
             className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-white py-3 text-sm font-semibold hover:border-[#7C3AED] transition-colors"
           >
-            <FaGoogle /> Continue with Google
+            {googleBusy ? <Spinner size="sm" /> : <FaGoogle />} {googleBusy ? "Google-এ যাচ্ছে…" : "Continue with Google"}
           </a>
         ) : (
           <button
@@ -157,7 +160,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             disabled={busy}
             className="w-full rounded-xl py-3 font-bold bg-gradient-to-r from-[#7C3AED] to-[#D97706] disabled:opacity-60"
           >
-            {busy ? "অপেক্ষা করুন…" : mode === "register" ? "Register" : "Login"}
+            {busy ? <span className="inline-flex items-center gap-2"><ButtonSpinner /> অপেক্ষা করুন…</span> : mode === "register" ? "Register" : "Login"}
           </button>
         </form>
 
