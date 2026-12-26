@@ -70,9 +70,11 @@ export function Nav() {
             <Link href="/assistant" className="hover:text-zinc-900">
               AI Assistant
             </Link>
-            <Link href="/dashboard/admin" className="hover:text-zinc-900">
-              Admin
-            </Link>
+            {user?.role === "ADMIN" && (
+              <Link href="/dashboard/admin" className="hover:text-zinc-900">
+                Admin
+              </Link>
+            )}
             {(user?.role === "SELLER" || user?.role === "ADMIN") && (
               <Link href="/dashboard/seller" className="hover:text-zinc-900">
                 Seller
@@ -186,7 +188,7 @@ export function Nav() {
                 </button>
               </div>
               <nav className="mt-6 flex flex-col gap-1 text-[15px]">
-                {MOBILE_MENU_LINKS.map(({ href, label, Icon }) => (
+                {MOBILE_MENU_LINKS.filter((l) => l.href !== "/dashboard/admin" || user?.role === "ADMIN").map(({ href, label, Icon }) => (
                   <Link
                     key={href + label}
                     href={href}

@@ -6,14 +6,25 @@ import { PRODUCTS, fmt, Product, Order } from "@/lib/data";
 import { toast } from "react-toastify";
 import { useStore } from "@/components/store";
 import { Coupon, DeliveryZone, SEED_COUPONS, SEED_ZONES } from "@/lib/commerce";
-import { Spinner, ButtonSpinner } from "@/components/spinner";
+import { Spinner, ButtonSpinner, PageSpinner } from "@/components/spinner";
+import { useAuth } from "@/components/auth-provider";
+import { useRouter } from "next/navigation";
 export default function Admin() {
+  // 🔒 Admin only: normal user (CUSTOMER/SELLER) admin page-e dhukte parbe na.
+  const { user, ready } = useAuth();
+  const router = useRouter();
+  const isAdmin = user?.role === "ADMIN";
+  useEffect(() => {
+    if (!ready) return;
+    if (!user) router.replace("/login?next=/dashboard/admin");
+    else if (!isAdmin) { toast.error("এই পেজ শুধু Admin-এর জন্য"); router.replace("/"); }
+  }, [ready, user, isAdmin, router]);
   const { orders: localOrders, updateOrder } = useStore();
   const [logs, setLogs] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  useEffect(() => { apiFetch("/api/analytics").then((d) => setAnalytics(d.analytics)).catch(() => {}); }, []);
+  useEffect(() => { if (!isAdmin) return; apiFetch("/api/analytics").then((d) => setAnalytics(d.analytics)).catch(() => {}); }, [isAdmin]);
   // Server orders (admin login) merged over local preview orders, so an order
   // placed on another browser/device also shows here.
   const [serverOrders, setServerOrders] = useState<Order[]>([]);
@@ -185,6 +196,7 @@ export default function Admin() {
     ["⚠️ Low Stock", low.length],
     ["🛡 Active Warranty", warranties],
   ];
+  if (!ready || !isAdmin) return <PageSpinner label="Admin যাচাই হচ্ছে…" />;
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Admin Command Center 🎛</h1>

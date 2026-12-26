@@ -6,8 +6,8 @@ import { agentReply, ChatTurn, QUICK_CHIPS } from "@/lib/agent";
 import { API_URL } from "@/lib/api";
 import { PRODUCTS, fmt, priceOf } from "@/lib/data";
 import { useStore } from "./store";
-import { Spinner, ButtonSpinner } from "./spinner";
-import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
+import { ButtonSpinner } from "./spinner";
+import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX, FiZap, FiCheck } from "react-icons/fi";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Chahida Sahay chat — talks like a real chat:
@@ -18,7 +18,18 @@ import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX
 //  • auto-speak toggle: bot replies are read aloud automatically
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Msg = { from: "user" | "bot"; text: string; products?: string[]; chips?: string[] };
+type Msg = { from: "user" | "bot"; text: string; products?: string[]; chips?: string[]; at?: number };
+
+function BotAvatar({ size = "md" }: { size?: "sm" | "md" }) {
+  const cls = size === "sm" ? "h-7 w-7 text-[13px]" : "h-11 w-11 text-xl";
+  return (
+    <span aria-hidden className={`relative grid ${cls} shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-500 shadow-lg shadow-violet-500/25 ring-2 ring-white`}>
+      🤖
+      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
+    </span>
+  );
+}
+const timeOf = (at?: number) => at ? new Date(at).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : "";
 
 const WELCOME: Msg = {
   from: "bot",
@@ -202,13 +213,13 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
     const text = raw.trim();
     if (!text || typing) return;
     const history = historyOf(msgs);
-    setMsgs((m) => [...m, { from: "user", text }]);
+    setMsgs((m) => [...m, { from: "user", text, at: Date.now() }]);
     setInput("");
     setTyping(true);
     const reply = await getReply(text, history);
     setTyping(false);
     setMsgs((m) => {
-      const next = [...m, { from: "bot" as const, text: reply.text, products: reply.products, chips: reply.chips }];
+      const next = [...m, { from: "bot" as const, at: Date.now(), text: reply.text, products: reply.products, chips: reply.chips }];
       if (autoSpeak) {
         const idx = next.length - 1;
         setSpeakingIdx(idx);
@@ -260,7 +271,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
   const callTurn = async (text: string) => {
     if (!callRef.current) return;
     const history = historyOf(msgsRef.current);
-    setMsgs((m) => [...m, { from: "user", text }]);
+    setMsgs((m) => [...m, { from: "user", text, at: Date.now() }]);
     setCallStatus("thinking");
     setCallCaption("ভাবছি…");
     const reply = await getReply(text, history);
@@ -365,193 +376,152 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
   const chips = lastBot?.chips?.length ? lastBot.chips : QUICK_CHIPS;
 
   return (
-    <div
-      className={`relative flex flex-col bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl overflow-hidden ${full ? "h-[70vh]" : "h-[480px]"}`}
-    >
-      <div className="px-4 py-3 bg-gradient-to-r from-[#7C3AED] to-[#D97706] flex items-center justify-between gap-2">
-        <div>
-          <p className="font-bold leading-tight">🤖 চাহিদা সহায়</p>
-          <p className="text-[11px] opacity-90 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-300 inline-block" />
-            online — লিখুন বা 🎙️ মুখে বলুন
-          </p>
+    <div className={`relative flex flex-col overflow-hidden rounded-[28px] border border-violet-100 bg-[#FBFAFF] shadow-2xl shadow-violet-600/10 ${full ? "h-[68dvh] min-h-[480px] sm:h-[72vh] sm:min-h-[540px]" : "h-[min(560px,78vh)]"}`}>
+      {/* Header */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-violet-700 via-violet-600 to-amber-500 px-4 py-3.5 text-white">
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-white/15 blur-xl" />
+        <div aria-hidden className="pointer-events-none absolute -left-8 -bottom-16 h-28 w-28 rounded-full bg-amber-300/30 blur-xl" />
+        <div className="relative flex items-center gap-3">
+          <BotAvatar />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-extrabold leading-tight">চাহিদা সহায়</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-white/90">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
+              {typing ? "টাইপ করছে…" : "Online — লিখুন বা মুখে বলুন"}
+            </p>
+          </div>
+          <button onClick={startCall} title="ভয়েস কল" className="grid h-10 w-10 place-items-center rounded-full bg-emerald-400 text-emerald-950 shadow-lg shadow-emerald-900/20 transition hover:scale-105 active:scale-95">
+            <FiPhone />
+          </button>
+          <button onClick={toggleAutoSpeak} title={autoSpeak ? "Auto voice off" : "Auto voice on"} className={`grid h-10 w-10 place-items-center rounded-full shadow-lg transition hover:scale-105 active:scale-95 ${autoSpeak ? "bg-white text-violet-700" : "bg-white/20 text-white backdrop-blur"}`}>
+            {autoSpeak ? <FiVolume2 /> : <FiVolumeX />}
+          </button>
         </div>
-        <button
-          onClick={startCall}
-          title="ভয়েস কল করুন — ফোন কলের মতো কথা বলুন"
-          className="flex items-center gap-1.5 text-[11px] font-bold rounded-full px-3 py-1.5 bg-emerald-400 text-black hover:bg-emerald-300 transition"
-        >
-          <FiPhone /> কল
-        </button>
-        <button
-          onClick={toggleAutoSpeak}
-          title={autoSpeak ? "Auto voice off করুন" : "Auto voice on করুন — উত্তর শুনতে পাবেন"}
-          className={`flex items-center gap-1.5 text-[11px] font-semibold rounded-full px-2.5 py-1.5 transition ${
-            autoSpeak ? "bg-white text-[#7C3AED]" : "bg-white/20 hover:bg-white/30"
-          }`}
-        >
-          {autoSpeak ? <FiVolume2 /> : <FiVolumeX />}
-          Auto voice {autoSpeak ? "ON" : "OFF"}
-        </button>
       </div>
 
       {callStatus !== "idle" && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-gradient-to-b from-[#EDE9FE] via-[#FFFFFF] to-black px-6 py-8 text-center">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-gradient-to-b from-violet-100 via-white to-violet-50 px-6 py-8 text-center text-zinc-900">
           <div>
-            <p className="text-xs opacity-70">চাহিদা সহায় • ভয়েস কল</p>
-            <p className="text-sm font-mono mt-1">{String(Math.floor(callSecs/60)).padStart(2,"0")}:{String(callSecs%60).padStart(2,"0")}</p>
+            <p className="text-xs font-semibold text-violet-600">চাহিদা সহায় • ভয়েস কল</p>
+            <p className="mt-1 font-mono text-sm">{String(Math.floor(callSecs/60)).padStart(2,"0")}:{String(callSecs%60).padStart(2,"0")}</p>
           </div>
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-28 h-28 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#D97706] flex items-center justify-center text-5xl shadow-2xl ${callStatus==="listening" ? "animate-pulse ring-8 ring-emerald-400/30" : callStatus==="speaking" ? "animate-bounce ring-8 ring-indigo-400/30" : ""}`}>🤖</div>
-            <p className="font-bold text-lg">চাহিদা সহায়</p>
-            <p className="text-sm text-emerald-700 font-semibold">
-              {muted ? "🔇 Mute করা" : callStatus==="connecting" ? "সংযোগ হচ্ছে…" : callStatus==="listening" ? "🎙️ শুনছি… বলুন" : callStatus==="thinking" ? "ভাবছি…" : "🔊 বলছি…"}
-            </p>
-            <p className="text-xs opacity-80 max-w-[280px] max-h-24 overflow-auto whitespace-pre-line">{callCaption}</p>
+            <div className={`grid h-28 w-28 place-items-center rounded-[36px] bg-gradient-to-br from-violet-600 to-amber-500 text-5xl shadow-2xl shadow-violet-600/30 ${callStatus==="listening" ? "animate-pulse ring-8 ring-emerald-400/30" : callStatus==="speaking" ? "animate-bounce ring-8 ring-violet-400/30" : ""}`}>🤖</div>
+            <p className="text-lg font-extrabold">চাহিদা সহায়</p>
+            <p className="text-sm font-semibold text-emerald-700">{muted ? "🔇 Mute করা" : callStatus==="connecting" ? "সংযোগ হচ্ছে…" : callStatus==="listening" ? "🎙️ শুনছি… বলুন" : callStatus==="thinking" ? "ভাবছি…" : "🔊 বলছি…"}</p>
+            <p className="max-h-24 max-w-[280px] overflow-auto whitespace-pre-line text-xs leading-relaxed text-zinc-600">{callCaption}</p>
           </div>
           <div className="flex items-center gap-5">
-            <button onClick={toggleMute} title={muted ? "Unmute" : "Mute"} className={`rounded-full p-4 ${muted ? "bg-amber-400 text-black" : "bg-zinc-100"}`}>
-              {muted ? <FiMicOff size={20}/> : <FiMic size={20}/>}
-            </button>
-            {callStatus==="speaking" && (
-              <button onClick={interruptCall} className="rounded-full px-4 py-3 bg-zinc-100 text-xs font-semibold">থামিয়ে আমি বলি</button>
-            )}
-            <button onClick={() => endCall()} title="কল শেষ করুন" className="rounded-full p-4 bg-[#EF4444] hover:bg-red-500">
-              <FiPhoneOff size={22}/>
-            </button>
+            <button onClick={toggleMute} title={muted ? "Unmute" : "Mute"} className={`rounded-full p-4 shadow ${muted ? "bg-amber-400 text-black" : "bg-white text-zinc-700"}`}>{muted ? <FiMicOff size={20}/> : <FiMic size={20}/>}</button>
+            {callStatus==="speaking" && <button onClick={interruptCall} className="rounded-full bg-white px-4 py-3 text-xs font-semibold shadow">থামিয়ে আমি বলি</button>}
+            <button onClick={() => endCall()} title="কল শেষ করুন" className="rounded-full bg-red-500 p-4 text-white shadow-lg shadow-red-500/30 hover:bg-red-600"><FiPhoneOff size={22}/></button>
           </div>
         </div>
       )}
+
       {noBanglaVoice && (
-        <div className="px-3 py-2 bg-amber-500/15 border-b border-amber-500/30 text-[11px] leading-relaxed">
-          🔊 আপনার ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি, তাই শব্দ ঠিকমতো শোনা নাও যেতে পারে।
-          Chrome ব্রাউজারে খুলুন এবং ডিভাইসের Settings থেকে <b>Bangla (বাংলা) voice / Text-to-speech</b> চালু করুন।
-          লেখা উত্তর বাংলাতেই থাকবে।
+        <div className="border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] leading-relaxed text-amber-900">
+          🔊 ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি। Chrome-এ খুলে <b>Bangla voice / Text-to-speech</b> চালু করুন। লেখা উত্তর বাংলাতেই থাকবে।
         </div>
       )}
-      <div ref={boxRef} className="flex-1 overflow-auto p-3 space-y-3">
+
+      {/* Messages */}
+      <div ref={boxRef} className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,0.08),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(217,119,6,0.08),transparent_45%)] px-3.5 py-4 sm:px-4">
+        <p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-zinc-500 shadow-sm ring-1 ring-violet-100">আজ</p>
         {msgs.map((m, i) => (
-          <div key={i} className={m.from === "user" ? "text-right" : ""}>
-            <div
-              className={`inline-block max-w-[88%] text-left whitespace-pre-line text-sm rounded-2xl px-3.5 py-2.5 ${
-                m.from === "user" ? "bg-[#7C3AED] rounded-br-md" : "bg-zinc-100 rounded-bl-md"
-              }`}
-            >
-              {m.text}
-              {m.from === "bot" && (
-                <button
-                  onClick={() => speakMsg(i, m.text)}
-                  title={speakingIdx === i ? "থামান" : "শুনুন"}
-                  className={`ml-2 align-middle rounded-full p-1 transition ${
-                    speakingIdx === i ? "bg-[#D97706] text-black animate-pulse" : "bg-zinc-200 hover:bg-zinc-200"
-                  }`}
-                >
-                  <FiVolume2 size={12} />
-                </button>
+          <div key={i} className={`flex items-end gap-2 ${m.from === "user" ? "flex-row-reverse" : ""}`}>
+            {m.from === "bot" ? <BotAvatar size="sm" /> : (
+              <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-2xl bg-zinc-900 text-[11px] font-bold text-white ring-2 ring-white">আপনি</span>
+            )}
+            <div className={`max-w-[82%] sm:max-w-[76%] ${m.from === "user" ? "text-right" : ""}`}>
+              <div className={`whitespace-pre-line px-4 py-3 text-left text-sm leading-relaxed shadow-sm ${
+                m.from === "user"
+                  ? "rounded-[22px] rounded-br-md bg-gradient-to-br from-violet-600 to-violet-500 text-white shadow-violet-600/20"
+                  : "rounded-[22px] rounded-bl-md bg-white text-zinc-800 ring-1 ring-violet-100"
+              }`}>
+                {m.text}
+                {m.from === "bot" && (
+                  <button onClick={() => speakMsg(i, m.text)} title={speakingIdx === i ? "থামান" : "শুনুন"}
+                    className={`ml-2 inline-grid h-6 w-6 translate-y-1 place-items-center rounded-full transition ${speakingIdx === i ? "animate-pulse bg-amber-500 text-white" : "bg-violet-50 text-violet-700 hover:bg-violet-100"}`}>
+                    <FiVolume2 size={12} />
+                  </button>
+                )}
+              </div>
+              {m.at ? <p className="mt-1 px-1 text-[10px] font-medium text-zinc-400">{timeOf(m.at)}{m.from === "user" ? " ✓✓" : ""}</p> : null}
+              {m.products && (
+                <div className="mt-2 flex gap-2 overflow-x-auto pb-1 text-left">
+                  {m.products.map((id) => {
+                    const x = PRODUCTS.find((p) => p.id === id);
+                    if (!x) return null;
+                    return (
+                      <div key={id} className="min-w-[158px] rounded-2xl bg-white p-3 shadow-sm ring-1 ring-violet-100">
+                        <Image src={x.image} alt={x.title} width={160} height={96} className="h-20 w-full rounded-xl object-cover" />
+                        <p className="mt-2 line-clamp-2 text-xs font-bold text-zinc-800">{x.title}</p>
+                        <p className="mt-0.5 text-sm font-extrabold text-amber-600">{fmt(priceOf(x))}</p>
+                        <div className="mt-2 flex gap-1.5">
+                          <button onClick={() => add(id)} className="flex-1 rounded-lg bg-violet-600 px-2 py-1.5 text-[11px] font-bold text-white transition hover:bg-violet-700 active:scale-95">Add to Cart</button>
+                          <Link href={`/product/${x.slug}`} className="rounded-lg bg-violet-50 px-2 py-1.5 text-[11px] font-semibold text-violet-700">Details</Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
-            {m.products && (
-              <div className="flex gap-2 mt-2 overflow-auto pb-1">
-                {m.products.map((id) => {
-                  const x = PRODUCTS.find((p) => p.id === id);
-                  if (!x) return null;
-                  return (
-                    <div
-                      key={id}
-                      className="min-w-[150px] bg-white border border-zinc-200 rounded-xl p-3 text-left"
-                    >
-                      <Image src={x.image} alt={x.title} width={48} height={48} className="w-12 h-12 rounded-lg object-cover shrink-0" />
-                      <p className="text-xs font-semibold mt-1">{x.title}</p>
-                      <p className="text-[#D97706] font-bold text-sm">{fmt(priceOf(x))}</p>
-                      <div className="flex gap-1.5 mt-2">
-                        <button
-                          onClick={() => add(id)}
-                          className="text-[11px] bg-[#7C3AED] rounded-lg px-2 py-1.5 font-semibold"
-                        >
-                          Add to Cart
-                        </button>
-                        <Link
-                          href={`/product/${x.slug}`}
-                          className="text-[11px] bg-zinc-100 rounded-lg px-2 py-1.5"
-                        >
-                          Details
-                        </Link>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
         ))}
 
         {typing && (
-          <div>
-            <div className="inline-flex items-center gap-2 bg-zinc-100 rounded-2xl rounded-bl-md px-3.5 py-3">
-              <Spinner size="sm" />
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 animate-bounce [animation-delay:300ms]" />
+          <div className="flex items-end gap-2" aria-label="চাহিদা সহায় টাইপ করছে">
+            <BotAvatar size="sm" />
+            <div className="flex items-center gap-1.5 rounded-[22px] rounded-bl-md bg-white px-4 py-3.5 shadow-sm ring-1 ring-violet-100">
+              <span className="h-2 w-2 animate-bounce rounded-full bg-violet-500 [animation-delay:0ms]" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-fuchsia-500 [animation-delay:150ms]" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-amber-500 [animation-delay:300ms]" />
             </div>
           </div>
         )}
       </div>
 
-      <div className="px-3 pb-2 flex gap-1.5 overflow-auto">
+      {/* Quick replies */}
+      <div className="flex gap-2 overflow-x-auto px-3.5 pb-2.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((c) => (
-          <button
-            key={c}
-            onClick={() => send(c)}
-            disabled={typing}
-            className="whitespace-nowrap text-[11px] bg-zinc-100 hover:bg-zinc-200 disabled:opacity-50 rounded-full px-2.5 py-1.5"
-          >
-            {c}
+          <button key={c} onClick={() => send(c)} disabled={typing}
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3 py-2 text-[11px] font-semibold text-violet-700 shadow-sm ring-1 ring-violet-200 transition hover:bg-violet-600 hover:text-white active:scale-95 disabled:opacity-50">
+            <FiZap size={11} /> {c}
           </button>
         ))}
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-        className="flex gap-2 p-3 border-t border-zinc-200"
-      >
-        <button
-          type="button"
-          onClick={() => startListening()}
-          title={listening ? "শোনা থামান" : "মুখে বলুন (বাংলা)"}
-          className={`rounded-xl px-3 transition ${
-            listening
-              ? "bg-[#EF4444] animate-pulse"
-              : "bg-zinc-100 hover:bg-zinc-200"
-          }`}
-        >
-          <FiMic />
-        </button>
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={listening ? "শুনছি… বলুন 🎙️" : "বাংলা / Banglish-এ লিখুন…"}
-          className="flex-1 bg-white border border-zinc-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7C3AED]"
-        />
-        <button disabled={typing} className="bg-[#7C3AED] disabled:opacity-50 rounded-xl px-3.5" aria-label="পাঠান">
-          {typing ? <ButtonSpinner /> : <FiSend />}
-        </button>
+      {/* Composer */}
+      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-violet-100 bg-white/80 p-3 backdrop-blur">
+        <div className="flex items-center gap-2 rounded-full bg-violet-50/80 p-1.5 ring-1 ring-violet-100 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-violet-400">
+          <button type="button" onClick={() => startListening()} title={listening ? "শোনা থামান" : "মুখে বলুন (বাংলা)"}
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-95 ${listening ? "animate-pulse bg-red-500 text-white" : "bg-white text-violet-700 shadow-sm hover:bg-violet-100"}`}>
+            <FiMic />
+          </button>
+          <input value={input} onChange={(e) => setInput(e.target.value)}
+            placeholder={listening ? "শুনছি… বলুন 🎙️" : "বাংলা / Banglish-এ লিখুন…"}
+            className="min-w-0 flex-1 bg-transparent px-1 text-sm text-zinc-900 outline-none placeholder:text-zinc-400" />
+          <button disabled={typing || !input.trim()} aria-label="পাঠান"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-amber-500 text-white shadow-lg shadow-violet-600/25 transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:shadow-none">
+            {typing ? <ButtonSpinner /> : <FiSend className="-translate-x-px translate-y-px" />}
+          </button>
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-1 text-center text-[10px] text-zinc-400"><FiCheck size={10}/> বাংলা/Banglish দুটোই বুঝি • Auto voice {autoSpeak ? "ON" : "OFF"}</p>
       </form>
     </div>
   );
 }
-
 export function AgentWidget() {
   const [open, setOpen] = useState(false);
   return (
     <div className="fixed bottom-20 md:bottom-6 right-4 z-50">
       {open ? (
-        <div className="w-[92vw] max-w-sm relative">
+        <div className="relative w-[94vw] max-w-[400px]">
           <button
             onClick={() => setOpen(false)}
-            className="absolute -top-2 -right-2 z-10 bg-[#EF4444] rounded-full p-1.5"
+            className="absolute -top-2 -right-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-red-500 text-white shadow-lg transition hover:scale-105 active:scale-95"
           >
             <FiX size={14} />
           </button>
@@ -560,7 +530,7 @@ export function AgentWidget() {
       ) : (
         <button
           onClick={() => setOpen(true)}
-          className="bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-full px-5 py-3.5 font-bold shadow-2xl shadow-indigo-900/50"
+          className="flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-700 to-amber-500 px-5 py-3.5 font-extrabold text-white shadow-2xl shadow-violet-600/40 ring-2 ring-white transition hover:scale-105 active:scale-95"
         >
           🤖 চাহিদা সহায়
         </button>
