@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/components/store";
 import { useAuth } from "@/components/auth-provider";
 import { PageSpinner } from "@/components/spinner";
+import { ProductReviews } from "@/components/product-reviews";
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { add, setCartOpen } = useStore();
@@ -85,7 +86,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 add(x.id);
                 setCartOpen(true);
               }}
-              className="flex-1 bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl py-3.5 font-bold"
+              className="flex-1 bg-gradient-to-r from-[#7C3AED] to-[#D97706] text-white rounded-xl py-3.5 font-bold"
             >
               Buy Now →
             </button>
@@ -96,6 +97,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           </p>
         </div>
       </div>
+      <ProductReviews productId={x.id} />
       {related.length > 0 && (
         <>
           <h2 className="text-xl font-extrabold mt-14 mb-4">সম্পর্কিত পণ্য</h2>

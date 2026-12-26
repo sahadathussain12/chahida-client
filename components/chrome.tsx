@@ -13,6 +13,7 @@ import {
   FiPackage,
   FiShield,
   FiMessageCircle,
+  FiHeart,
   FiMenu,
   FiGrid,
   FiSettings,
@@ -30,6 +31,7 @@ const MOBILE_MENU_LINKS = [
   { href: "/#categories", label: "Shop / Categories", Icon: FiGrid },
   { href: "/orders", label: "My Orders", Icon: FiPackage },
   { href: "/dashboard/vault", label: "Warranty Vault", Icon: FiShield },
+  { href: "/wishlist", label: "Wishlist", Icon: FiHeart },
   { href: "/assistant", label: "AI Assistant", Icon: FiMessageCircle },
   { href: "/dashboard/admin", label: "Admin", Icon: FiSettings },
 ];
@@ -69,6 +71,9 @@ export function Nav() {
             </Link>
             <Link href="/assistant" className="hover:text-zinc-900">
               AI Assistant
+            </Link>
+            <Link href="/wishlist" className="hover:text-zinc-900">
+              Wishlist ❤️
             </Link>
             {user?.role === "ADMIN" && (
               <Link href="/dashboard/admin" className="hover:text-zinc-900">

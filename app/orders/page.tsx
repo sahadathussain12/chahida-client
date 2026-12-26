@@ -12,7 +12,43 @@ const badge = (s: string) =>
     : s === "UNPAID" || s === "PENDING"
       ? "bg-amber-50 text-[#F59E0B]"
       : "bg-zinc-100 text-zinc-700";
+const STEPS = [
+  { key: "PENDING", label: "অর্ডার পেয়েছি", icon: "🧾" },
+  { key: "CONFIRMED", label: "Confirm হয়েছে", icon: "✅" },
+  { key: "SHIPPED", label: "পাঠানো হয়েছে", icon: "🚚" },
+  { key: "DELIVERED", label: "ডেলিভারি হয়েছে", icon: "🎉" },
+];
+function Timeline({ status }: { status: string }) {
+  if (status === "CANCELLED")
+    return <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">❌ এই অর্ডার বাতিল হয়েছে</p>;
+  const at = Math.max(0, STEPS.findIndex((x) => x.key === status));
+  return (
+    <ol className="mt-4 flex items-start" aria-label={`Order status: ${status}`}>
+      {STEPS.map((step, i) => (
+        <li key={step.key} className="relative flex flex-1 flex-col items-center text-center">
+          {i > 0 && <span className={`absolute right-1/2 top-4 h-1 w-full rounded ${i <= at ? "bg-gradient-to-r from-violet-500 to-amber-500" : "bg-zinc-200"}`} />}
+          <span className={`relative z-10 grid h-8 w-8 place-items-center rounded-full text-sm ring-2 ring-white ${i <= at ? "bg-gradient-to-br from-violet-600 to-amber-500 text-white shadow" : "bg-zinc-100 text-zinc-400"}`}>{step.icon}</span>
+          <span className={`mt-1.5 px-0.5 text-[10px] font-semibold leading-tight sm:text-[11px] ${i <= at ? "text-violet-700" : "text-zinc-400"}`}>{step.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 export default function Orders() {
+  const [trackNo, setTrackNo] = useState("");
+  const [tracked, setTracked] = useState<any>(null);
+  const [tracking, setTracking] = useState(false);
+  const track = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const no = trackNo.trim();
+    if (!no) return;
+    setTracking(true); setTracked(null);
+    try {
+      setTracked(await apiFetch(`/api/orders/track/${encodeURIComponent(no)}`));
+    } catch {
+      toast.error("এই order number পাওয়া যায়নি");
+    } finally { setTracking(false); }
+  };
   const { ready, orders, updateOrder, notify } = useStore();
   const [paying, setPaying] = useState<string | null>(null);
   const payNow = async (orderNumber: string, method: string) => {
@@ -45,6 +81,21 @@ export default function Orders() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">My Orders 📦</h1>
+      <form onSubmit={track} className="mt-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-violet-100">
+        <p className="text-sm font-bold">🔎 Order Tracking — order number দিয়ে খুঁজুন</p>
+        <div className="mt-2.5 flex gap-2">
+          <input value={trackNo} onChange={(e) => setTrackNo(e.target.value)} placeholder="যেমন: CHD-123456" className="min-w-0 flex-1 rounded-full border border-zinc-200 bg-violet-50/50 px-4 py-2.5 text-sm outline-none focus:border-violet-400 focus:bg-white" />
+          <button disabled={tracking || !trackNo.trim()} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow disabled:opacity-50">
+            {tracking ? <ButtonSpinner /> : "🔎"} Track
+          </button>
+        </div>
+        {tracked && (
+          <div className="mt-3">
+            <p className="text-sm"><span className="mono font-bold">{tracked.orderNumber}</span> • {tracked.itemCount}টি পণ্য • <b className="text-amber-600">{fmt(tracked.totalAmount)}</b> • {tracked.paymentMethod} ({tracked.paymentStatus})</p>
+            <Timeline status={tracked.orderStatus} />
+          </div>
+        )}
+      </form>
       {!ready && <div className="mt-10"><Spinner size="lg" label="অর্ডার লোড হচ্ছে…" /></div>}
       {ready && orders.length === 0 && (
         <p className="text-zinc-400 mt-6">
@@ -73,6 +124,7 @@ export default function Orders() {
                 {new Date(o.createdAt).toLocaleString("bn-BD")}
               </span>
             </div>
+            <Timeline status={o.orderStatus} />
             <div className="text-sm mt-3 space-y-1">
               {o.items.map((i) => (
                 <p key={i.id} className="flex justify-between">
@@ -98,7 +150,7 @@ export default function Orders() {
                 <button
                   onClick={() => payNow(o.orderNumber, o.paymentMethod)}
                   disabled={paying === o.orderNumber}
-                  className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] rounded-xl px-4 py-2 font-bold disabled:opacity-60 inline-flex items-center gap-2"
+                  className="ml-auto bg-gradient-to-r from-[#7C3AED] to-[#D97706] text-white rounded-xl px-4 py-2 font-bold disabled:opacity-60 inline-flex items-center gap-2"
                 >
                   {paying === o.orderNumber ? <><ButtonSpinner /> পেমেন্ট হচ্ছে…</> : "Pay Now 💳"}
                 </button>

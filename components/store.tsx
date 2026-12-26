@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { PRODUCTS, Product, Order, priceOf } from "@/lib/data";
 import { toast } from "react-toastify";
+import { apiFetch } from "@/lib/api";
 type CartItem = { id: string; qty: number };
 type Ctx = {
   /** false until cart/orders are loaded from localStorage (avoid empty flash) */
@@ -20,6 +21,9 @@ type Ctx = {
   markRead: () => void;
   cartTotal: number;
   cartCount: number;
+  wishlist: string[];
+  toggleWish: (id: string) => void;
+  isWished: (id: string) => boolean;
   product: (id: string) => Product | undefined;
 };
 const C = createContext<Ctx>(null as unknown as Ctx);
@@ -31,6 +35,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     { id: "w", title: "চাহিদায় স্বাগতম 🎉", body: "প্রতিদিনের চাহিদা, এক ঠিকানায়।", read: false },
   ]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
@@ -38,8 +43,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const savedCart: CartItem[] = JSON.parse(localStorage.getItem("chahida-cart") || "[]");
       setCart(savedCart.filter((i) => PRODUCTS.some((p) => p.id === i.id) && i.qty > 0));
       setOrders(JSON.parse(localStorage.getItem("chahida-orders") || "[]"));
+      const savedWish: string[] = JSON.parse(localStorage.getItem("chahida-wishlist") || "[]");
+      setWishlist(savedWish.filter((id) => PRODUCTS.some((x) => x.id === id)));
     } catch {}
     setReady(true);
+    // Server notifications (order alerts etc.); local welcome stays if offline.
+    apiFetch("/api/notifications").then((d) => {
+      if (d.notifications?.length)
+        setNotifs(d.notifications.map((n: any) => ({ id: n.id, title: n.title, body: n.body, read: !!n.isRead })));
+    }).catch(() => {});
   }, []);
   // Never write before the load above, or the initial [] would wipe saved data.
   useEffect(() => {
@@ -48,6 +60,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem("chahida-orders", JSON.stringify(orders));
   }, [orders, ready]);
+  useEffect(() => {
+    if (ready) localStorage.setItem("chahida-wishlist", JSON.stringify(wishlist));
+  }, [wishlist, ready]);
+  const toggleWish = (id: string) =>
+    setWishlist((w) => {
+      const has = w.includes(id);
+      toast.success(has ? "Wishlist থেকে সরানো হয়েছে" : "Wishlist-এ যোগ হয়েছে ❤️");
+      return has ? w.filter((x) => x !== id) : [...w, id];
+    });
   const product = (id: string) => PRODUCTS.find((x) => x.id === id);
   const add = (id: string) => {
     setCart((c) => {
@@ -70,6 +91,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     add,
     setQty,
     clearCart: () => setCart([]),
+    wishlist,
+    toggleWish,
+    isWished: (id: string) => wishlist.includes(id),
     cartOpen,
     setCartOpen,
     orders,
@@ -78,7 +102,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setOrders((x) => x.map((o) => (o.orderNumber === n ? { ...o, ...patch } : o))),
     notifs,
     notify,
-    markRead: () => setNotifs((n) => n.map((x) => ({ ...x, read: true }))),
+    markRead: () => {
+      setNotifs((n) => { n.filter((x) => !x.read).forEach((x) => apiFetch(`/api/notifications/${x.id}/read`, { method: "PATCH" }).catch(() => {})); return n.map((x) => ({ ...x, read: true })); });
+    },
     cartTotal: cart.reduce((s, i) => s + (product(i.id) ? priceOf(product(i.id)!) * i.qty : 0), 0),
     cartCount: cart.reduce((s, i) => s + i.qty, 0),
     product,

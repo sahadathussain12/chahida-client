@@ -10,19 +10,26 @@ export default function Home() {
   const [sort, setSort] = useState("popular");
   const [maxPrice, setMaxPrice] = useState(3000);
   const [warrantyOnly, setWarrantyOnly] = useState(false);
+  const [minRating, setMinRating] = useState(0);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [discountOnly, setDiscountOnly] = useState(false);
+  const clearFilters = () => { setCat("all"); setQ(""); setSort("popular"); setMaxPrice(3000); setWarrantyOnly(false); setMinRating(0); setInStockOnly(false); setDiscountOnly(false); };
   const list = useMemo(() => {
     let l = PRODUCTS.filter(
       (x) =>
         (cat === "all" || x.category === cat) &&
         priceOf(x) <= maxPrice &&
         (!warrantyOnly || x.warrantyMonths > 0) &&
-        (!q || (x.title + x.bn + x.tags.join(" ")).toLowerCase().includes(q.toLowerCase())),
+        x.rating >= minRating &&
+        (!inStockOnly || x.stock > 0) &&
+        (!discountOnly || !!x.discountPrice) &&
+        (!q || (x.title + " " + x.bn + " " + x.desc + " " + x.category + " " + x.tags.join(" ")).toLowerCase().includes(q.trim().toLowerCase())),
     );
     if (sort === "low") l = [...l].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "high") l = [...l].sort((a, b) => priceOf(b) - priceOf(a));
     if (sort === "rating") l = [...l].sort((a, b) => b.rating - a.rating);
     return l;
-  }, [cat, q, sort, maxPrice, warrantyOnly]);
+  }, [cat, q, sort, maxPrice, warrantyOnly, minRating, inStockOnly, discountOnly]);
   return (
     <div className="max-w-7xl mx-auto px-4">
       <AnimatedHero q={q} setQ={setQ} />
@@ -71,6 +78,18 @@ export default function Home() {
           />{" "}
           ওয়ারেন্টিসহ
         </label>
+        <select value={minRating} onChange={(e) => setMinRating(+e.target.value)} className="bg-[#FFFFFF] border border-zinc-200 rounded-xl px-3 py-2" aria-label="সর্বনিম্ন রেটিং">
+          <option value={0}>সব রেটিং</option>
+          <option value={4}>★ 4+</option>
+          <option value={4.5}>★ 4.5+</option>
+        </select>
+        <label className="flex items-center gap-1.5 text-zinc-700">
+          <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="accent-[#7C3AED]" /> স্টকে আছে
+        </label>
+        <label className="flex items-center gap-1.5 text-zinc-700">
+          <input type="checkbox" checked={discountOnly} onChange={(e) => setDiscountOnly(e.target.checked)} className="accent-[#EF4444]" /> ছাড় আছে
+        </label>
+        <button onClick={clearFilters} className="rounded-xl bg-violet-50 px-3 py-2 font-semibold text-violet-700 ring-1 ring-violet-200 transition hover:bg-violet-100 active:scale-95">ফিল্টার মুছুন</button>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
@@ -84,7 +103,7 @@ export default function Home() {
       </section>
       {list.length === 0 ? (
         <p className="text-center text-zinc-400 py-16">
-          কোনো পণ্য মিলল না। ফিল্টার বদলে দেখুন, বা AI সহায়কে জিজ্ঞেস করুন 🤖
+          কোনো পণ্য মিলল না। <button onClick={clearFilters} className="font-bold text-violet-700 underline">ফিল্টার মুছে</button> আবার দেখুন, বা AI সহায়কে জিজ্ঞেস করুন 🤖
         </p>
       ) : (
         <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 mt-5">

@@ -4,9 +4,11 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Product, fmt, priceOf } from "@/lib/data";
 import { useStore } from "./store";
+import { FiHeart } from "react-icons/fi";
 
 export function ProductCard({ x }: { x: Product }) {
-  const { add } = useStore();
+  const { add, toggleWish, isWished } = useStore();
+  const wished = isWished(x.id);
   const off = x.discountPrice ? Math.round((1 - x.discountPrice / x.price) * 100) : 0;
   return (
     <motion.div
@@ -30,6 +32,13 @@ export function ProductCard({ x }: { x: Product }) {
               -{off}%
             </span>
           )}
+          <button
+            onClick={(e) => { e.preventDefault(); toggleWish(x.id); }}
+            aria-label={wished ? "Wishlist থেকে সরান" : "Wishlist-এ যোগ করুন"}
+            className={`absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full shadow backdrop-blur transition active:scale-90 ${wished ? "bg-red-500 text-white" : "bg-white/90 text-zinc-600 hover:text-red-500"}`}
+          >
+            <FiHeart size={15} fill={wished ? "currentColor" : "none"} />
+          </button>
           {x.warrantyMonths > 0 && (
             <span className="absolute right-2 top-2 bg-black/70 text-[#10B981] text-[11px] font-bold rounded-full px-2 py-0.5 backdrop-blur">
               🛡 {x.warrantyMonths} মাস
@@ -59,7 +68,7 @@ export function ProductCard({ x }: { x: Product }) {
         </p>
         <button
           onClick={() => add(x.id)}
-          className="bg-[#7C3AED] hover:bg-indigo-500 active:scale-95 transition rounded-xl px-3 sm:px-3.5 py-2 text-sm font-bold shrink-0"
+          className="bg-[#7C3AED] text-white hover:bg-indigo-500 active:scale-95 transition rounded-xl px-3 sm:px-3.5 py-2 text-sm font-bold shrink-0"
         >
           Add 🛒
         </button>
