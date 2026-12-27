@@ -114,8 +114,8 @@ export default function Orders() {
       }
       return;
     }
-    // S1: bKash/Nagad/Rocket have no real gateway confirmation yet, so the
-    // order honestly stays UNPAID — never simulate a payment webhook.
+    // S1: only Stripe has gateway confirmation; any other non-COD method
+    // honestly stays UNPAID — never simulate a payment webhook.
     toast.info(
       `${method} online payment is not available yet. Your order stays UNPAID until the gateway confirms or an admin verifies it.`,
     );

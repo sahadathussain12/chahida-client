@@ -100,7 +100,7 @@ const item = {
 const inputWrap =
   "group flex items-center gap-3 rounded-2xl border border-[#E4E4E7] bg-white px-4 transition-all duration-200 focus-within:border-[#7C3AED] focus-within:ring-4 focus-within:ring-violet-100 hover:border-violet-300";
 const inputCls =
-  "w-full bg-transparent py-3.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400";
+  "min-w-0 w-full bg-transparent py-3.5 text-base text-zinc-900 outline-none placeholder:text-zinc-400 sm:text-sm";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -177,15 +177,25 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         callback: onCredential,
       });
       googleButtonRef.current.innerHTML = "";
+      // Full form width (capped at Google's 400px max) so the button lines
+      // up with the email inputs on mobile instead of floating narrow.
+      const w = Math.max(240, Math.min(400, googleButtonRef.current.clientWidth || 320));
       window.google.accounts.id.renderButton(googleButtonRef.current, {
         theme: "outline",
         size: "large",
         shape: "pill",
         text: "continue_with",
-        width: Math.min(400, googleButtonRef.current.clientWidth || 320),
+        logo_alignment: "center",
+        width: w,
       });
     }
 
+    let lastW = 0;
+    const onResize = () => {
+      const w = googleButtonRef.current?.clientWidth || 0;
+      if (Math.abs(w - lastW) > 24) { lastW = w; renderGoogleButton(); }
+    };
+    window.addEventListener("resize", onResize);
     if (window.google) {
       renderGoogleButton();
     } else {
@@ -200,6 +210,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     }
     return () => {
       cancelled = true;
+      window.removeEventListener("resize", onResize);
     };
   }, []);
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", role: "CUSTOMER" });
@@ -253,7 +264,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   ];
 
   return (
-    <div className="relative overflow-hidden px-4 py-10 sm:py-14">
+    <div className="relative overflow-hidden px-3 py-6 sm:px-4 sm:py-14">
       {/* Floating background shapes */}
       <FloatShape className="left-[6%] top-10 h-24 w-24 bg-violet-300/30 blur-xl" />
       <FloatShape className="right-[8%] top-24 h-32 w-32 bg-amber-300/30 blur-2xl" delay={1.2} duration={9} />
@@ -264,15 +275,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         initial={{ opacity: 0, y: 32, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative mx-auto grid w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_24px_70px_-20px_rgba(124,58,237,0.35)] md:grid-cols-[1fr_1.15fr]"
+        className="relative mx-auto grid w-full max-w-4xl overflow-hidden rounded-3xl border border-white bg-white shadow-[0_24px_70px_-20px_rgba(124,58,237,0.35)] sm:rounded-[2rem] md:grid-cols-[1fr_1.15fr]"
       >
         {/* Side panel */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#7C3AED] via-[#8B5CF6] to-[#D97706] px-7 py-8 text-white sm:px-9 md:py-12">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#7C3AED] via-[#8B5CF6] to-[#D97706] px-5 py-5 text-white sm:px-9 sm:py-8 md:py-12">
           <FloatShape className="-right-8 -top-8 h-36 w-36 bg-white/15 blur-md" duration={8} />
           <FloatShape className="-bottom-10 -left-6 h-32 w-32 bg-white/10 blur-md" delay={1} duration={10} />
           <FloatShape className="right-10 top-1/2 h-8 w-8 border-2 border-white/40" delay={0.4} duration={6} />
           <motion.div variants={container} initial="hidden" animate="show" className="relative">
-            <motion.p variants={item} className="text-3xl font-extrabold tracking-tight">
+            <motion.p variants={item} className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               <span className="text-amber-200">Chahida</span>
             </motion.p>
             <motion.p variants={item} className="mt-2 text-sm leading-relaxed text-violet-100">
@@ -296,7 +307,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
 
         {/* Form panel */}
-        <div className="relative px-6 py-8 sm:px-9 md:py-10">
+        <div className="relative px-5 py-6 sm:px-9 sm:py-8 md:py-10">
           <AnimatePresence>
             {success && (
               <motion.div
@@ -365,7 +376,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {GOOGLE_CLIENT_ID ? (
                   <div className="mt-6">
                     {/* Google renders its official button inside this div. */}
-                    <div ref={googleButtonRef} className="flex min-h-[44px] justify-center" />
+                    <div ref={googleButtonRef} className="flex min-h-[44px] w-full justify-center overflow-hidden [&_iframe]:max-w-full" />
                     {googleBusy && (
                       <p className="mt-2 flex items-center justify-center gap-2 text-sm text-zinc-500">
                         <Spinner size="sm" /> Logging in with Google…
@@ -377,7 +388,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                     type="button"
                     disabled
                     title="Google login setup pending — add NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable it"
-                    className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-zinc-50 py-3.5 text-sm font-semibold text-zinc-500"
+                    className="mt-6 flex min-h-[44px] w-full flex-wrap cursor-not-allowed items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-[#E4E4E7] bg-zinc-50 px-4 py-3 text-center text-sm font-semibold text-zinc-500"
                   >
                     <GoogleIcon /> Continue with Google
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">
@@ -406,11 +417,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <>
                     <motion.div variants={item} className={inputWrap}>
                       <FiUser className="shrink-0 text-zinc-400 transition-colors group-focus-within:text-[#7C3AED]" size={18} />
-                      <input className={inputCls} placeholder="Your name" value={form.name} onChange={set("name")} required />
+                      <input className={inputCls} placeholder="Your name" autoComplete="name" value={form.name} onChange={set("name")} required />
                     </motion.div>
                     <motion.div variants={item} className={inputWrap}>
                       <FiPhone className="shrink-0 text-zinc-400 transition-colors group-focus-within:text-[#7C3AED]" size={18} />
-                      <input className={inputCls} placeholder="Phone (optional)" value={form.phone} onChange={set("phone")} />
+                      <input className={inputCls} placeholder="Phone (optional)" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} />
                     </motion.div>
                     <motion.div variants={item} className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
                       {[
@@ -425,7 +436,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                           onClick={() => setForm({ ...form, role: r.value })}
                           aria-checked={form.role === r.value}
                           role="radio"
-                          className={`rounded-2xl border-2 px-3 py-3 text-left transition-all duration-200 ${
+                          className={`min-h-[76px] rounded-2xl border-2 px-3 py-3 text-left transition-all duration-200 ${
                             form.role === r.value
                               ? "border-[#7C3AED] bg-violet-50 shadow-md shadow-violet-100"
                               : "border-[#E4E4E7] bg-white hover:border-violet-300"
@@ -444,6 +455,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <input
                     className={inputCls}
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     placeholder="Email"
                     value={form.email}
                     onChange={set("email")}
@@ -455,6 +468,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   <input
                     className={inputCls}
                     type={showPassword ? "text" : "password"}
+                    autoComplete={mode === "register" ? "new-password" : "current-password"}
                     placeholder="Password (at least 6 characters)"
                     value={form.password}
                     onChange={set("password")}
@@ -475,7 +489,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   whileHover={busy ? undefined : { y: -2, scale: 1.01 }}
                   whileTap={busy ? undefined : { scale: 0.98 }}
                   disabled={busy}
-                  className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#D97706] py-3.5 font-bold text-white shadow-lg shadow-violet-200 transition-shadow hover:shadow-xl hover:shadow-violet-300 disabled:opacity-70"
+                  className="min-h-[52px] w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#D97706] py-3.5 font-bold text-white shadow-lg shadow-violet-200 transition-shadow hover:shadow-xl hover:shadow-violet-300 disabled:opacity-70"
                 >
                   {busy ? (
                     <span className="inline-flex items-center gap-2">

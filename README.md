@@ -1,7 +1,7 @@
 # Chahida Client (চাহিদা — Frontend)
 
 Next.js App Router + TypeScript + Tailwind. Animated hero banner, storefront,
-product detail, cart, checkout (bKash/Nagad/Rocket/Stripe/COD preview),
+product detail, cart, checkout (Stripe test/COD),
 coupon + delivery zone, My Orders, Digital Warranty Vault, AI assistant
 widget + `/assistant` (Bangla voice call), login/register, admin dashboard
 (product **edit/delete**, order status, coupons, zones), seller dashboard

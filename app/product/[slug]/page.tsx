@@ -100,7 +100,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             </button>
           </div>
           <p className="text-xs text-zinc-500 mt-4">
-            💳 bKash • Nagad • Rocket • Stripe Card • Cash on Delivery — after payment, your digital memo and
+            💳 Stripe Card • Cash on Delivery — after payment, your digital memo and
             warranty will be added to Vault.
           </p>
         </div>

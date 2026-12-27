@@ -96,8 +96,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           transition={{ delay: 0.45 }}
           className="text-zinc-400 mt-4 max-w-2xl mx-auto px-2"
         >
-          From electronics to groceries, fashion to baby care — order with bKash, Nagad, Rocket,
-          Card or Cash on Delivery. The AI assistant will suggest options within your budget.
+          From electronics to groceries, fashion to baby care — order with Card (Stripe) or Cash on Delivery. The AI assistant will suggest options within your budget.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -125,7 +124,7 @@ export function AnimatedHero({ q, setQ }: { q: string; setQ: (v: string) => void
           className="flex flex-wrap justify-center gap-2 mt-5 text-xs px-2"
         >
           {[
-            "💳 bKash / Nagad / Rocket",
+            "💳 Card / Cash on Delivery",
             "🛡 Digital Warranty Vault",
             "🤖 AI Shopping Assistant",
             "⚡ n8n Order Automation",

@@ -11,9 +11,6 @@ import { useAuth } from "@/components/auth-provider";
 import { Spinner, ButtonSpinner } from "@/components/spinner";
 import { toast } from "react-toastify";
 const METHODS = [
-  { id: "BKASH", name: "bKash", emoji: "🩷", note: "Mobile banking" },
-  { id: "NAGAD", name: "Nagad", emoji: "🟠", note: "Mobile banking" },
-  { id: "ROCKET", name: "Rocket", emoji: "🚀", note: "Dutch-Bangla Bank" },
   { id: "STRIPE", name: "Card (Stripe)", emoji: "💳", note: "Visa / Mastercard" },
   { id: "COD", name: "Cash on Delivery", emoji: "💵", note: "Pay when you receive your product" },
 ];
@@ -27,7 +24,7 @@ export default function Checkout() {
     email: "",
     address: "",
     zone: "sylhet-moulvibazar",
-    method: "BKASH",
+    method: "COD",
   });
   const [busy, setBusy] = useState(false);
   // Zones: server first, seed fallback for display when offline (the server
@@ -284,8 +281,7 @@ export default function Checkout() {
               ))}
             </div>
             <p className="text-xs text-zinc-500">
-              ℹ️ Your order will be created as PENDING/UNPAID. Once real bKash/Nagad/Rocket/Stripe
-              gateway credentials are added, payment will be confirmed by webhook — your order will not be lost even if the connection drops.
+              ℹ️ Cash on Delivery: pay when you receive your product. Card (Stripe test): your order is created as PENDING/UNPAID and payment is confirmed by the Stripe webhook — your order will not be lost even if the connection drops.
             </p>
           </div>
           <div className="md:col-span-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 h-fit">

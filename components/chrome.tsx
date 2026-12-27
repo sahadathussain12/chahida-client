@@ -393,7 +393,7 @@ export function Footer() {
         </div>
         <div>
           <p className="text-zinc-900 font-bold mb-2">Payments</p>
-          <p>bKash • Nagad • Rocket • Stripe Card • Cash on Delivery</p>
+          <p>Stripe Card • Cash on Delivery</p>
         </div>
         <div>
           <p className="text-zinc-900 font-bold mb-2">Contact</p>
