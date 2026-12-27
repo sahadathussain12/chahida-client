@@ -11,6 +11,7 @@ export const metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Chahida — Your everyday needs, one address", template: "%s | Chahida" },
   description: "Your everyday needs, one address — multi-category e-commerce, AI assistant, COD and digital warranty vault.",
+  icons: { icon: "/chahida-icon.svg", shortcut: "/chahida-icon.svg", apple: "/chahida-icon.svg" },
   openGraph: { title: "Chahida", description: "Your everyday needs, one address.", url: SITE, siteName: "Chahida", locale: "en_BD", type: "website" },
   twitter: { card: "summary_large_image", title: "Chahida", description: "Your everyday needs, one address." },
 };
