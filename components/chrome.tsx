@@ -81,7 +81,7 @@ export function Nav() {
             )}
             {(user?.role === "SELLER" || user?.role === "ADMIN") && (
               <Link href="/dashboard/seller" className="hover:text-zinc-900">
-                Seller
+                Seller Dashboard
               </Link>
             )}
           </nav>
@@ -262,7 +262,7 @@ export function Nav() {
           </>
         )}
       </AnimatePresence>
-      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E4E7] grid ${user?.role === "ADMIN" ? "grid-cols-4" : "grid-cols-5"} text-[11px]`}>
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E4E7] grid ${user?.role === "SELLER" ? "grid-cols-6" : "grid-cols-5"} text-[11px]`}>
         {[
           ["/", FiHome, "Home"],
           ["/orders", FiPackage, "Orders"],
@@ -274,6 +274,12 @@ export function Nav() {
             {label}
           </Link>
         ))}
+        {(user?.role === "SELLER" || user?.role === "ADMIN") && (
+          <Link href={user.role === "ADMIN" ? "/dashboard/admin" : "/dashboard/seller"} className="flex flex-col items-center py-2.5 text-zinc-700">
+            <FiBriefcase size={19} />
+            Dashboard
+          </Link>
+        )}
         {user?.role !== "ADMIN" ? (
         <button
           onClick={() => setCartOpen(true)}

@@ -8,6 +8,7 @@ import { API_URL } from "@/lib/api";
 import { fmt, priceOf, Order } from "@/lib/data";
 import { fetchMyOrders, mergeOrders } from "@/lib/orders";
 import { useStore } from "./store";
+import { useAuth } from "./auth-provider";
 import { ButtonSpinner } from "./spinner";
 import { FiMic, FiMicOff, FiPhone, FiPhoneOff, FiSend, FiVolume2, FiVolumeX, FiX, FiZap, FiCheck } from "react-icons/fi";
 
@@ -133,6 +134,7 @@ async function speakText(text: string, onEnd?: () => void): Promise<boolean> {
 
 export function AgentChat({ full = false }: { full?: boolean }) {
   const { orders: localOrders, add, catalog, product } = useStore();
+  const { user } = useAuth();
   const [msgs, setMsgs] = useState<Msg[]>([WELCOME]);
   const [accountOrders, setAccountOrders] = useState<Order[]>([]);
   const orders = mergeOrders(accountOrders, localOrders);
@@ -471,7 +473,7 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
                         <p className="mt-2 line-clamp-2 text-xs font-bold text-zinc-800">{x.title}</p>
                         <p className="mt-0.5 text-sm font-extrabold text-amber-600">{fmt(priceOf(x))}</p>
                         <div className="mt-2 flex gap-1.5">
-                          <button onClick={() => add(id)} className="flex-1 rounded-lg bg-violet-600 px-2 py-1.5 text-[11px] font-bold text-white transition hover:bg-violet-700 active:scale-95">Add to Cart</button>
+                          {user?.role !== "ADMIN" && (<button onClick={() => add(id)} className="flex-1 rounded-lg bg-violet-600 px-2 py-1.5 text-[11px] font-bold text-white transition hover:bg-violet-700 active:scale-95">Add to Cart</button>)}
                           <Link href={`/product/${x.slug}`} className="rounded-lg bg-violet-50 px-2 py-1.5 text-[11px] font-semibold text-violet-700">Details</Link>
                         </div>
                       </div>

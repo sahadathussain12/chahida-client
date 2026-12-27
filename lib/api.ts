@@ -4,7 +4,7 @@
 // Callers use that difference: unreachable may fall back to offline data,
 // but a server rejection must be shown, never silently worked around.
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").trim().replace(/\/$/, "");
 
 export type ApiError = Error & { status?: number };
 /** True when the server answered and rejected the request (4xx/5xx). */

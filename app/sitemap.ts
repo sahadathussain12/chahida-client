@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/data";
 import { fetchServerCatalog } from "@/lib/catalog";
+import { SITE_URL } from "@/lib/site";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
+const SITE = SITE_URL;
 
 // Re-check the DB catalog periodically so new seller products get indexed.
 export const revalidate = 60;

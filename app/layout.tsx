@@ -6,7 +6,8 @@ import { AuthProvider } from "@/components/auth-provider";
 import { Nav, CartDrawer, Footer } from "@/components/chrome";
 import { AgentWidget } from "@/components/agent-chat";
 import { WhatsAppButton } from "@/components/whatsapp";
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
+import { SITE_URL } from "@/lib/site";
+const SITE = SITE_URL;
 export const metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Chahida — Your everyday needs, one address", template: "%s | Chahida" },

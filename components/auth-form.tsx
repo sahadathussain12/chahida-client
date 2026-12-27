@@ -27,7 +27,7 @@ import { ButtonSpinner, Spinner } from "./spinner";
 // client secret. Google Cloud Console needs Authorized JavaScript origin
 // http://localhost:3100 (+ the deployed client origin).
 // Without the env, an honest disabled button shows — no fake Google login.
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+const GOOGLE_CLIENT_ID = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim();
 
 declare global {
   interface Window {
