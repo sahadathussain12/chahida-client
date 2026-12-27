@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { agentReply, ChatTurn, QUICK_CHIPS } from "@/lib/agent";
 import { API_URL } from "@/lib/api";
 import { fmt, priceOf, Order } from "@/lib/data";
@@ -526,8 +527,12 @@ loadVoices().then((v) => setNoBanglaVoice(!pickBanglaVoice(v)));
 }
 export function AgentWidget() {
   const [open, setOpen] = useState(false);
+  const { cartOpen } = useStore();
+  const pathname = usePathname();
+  // Never cover the cart drawer's Checkout button or checkout actions.
+  if (cartOpen || pathname?.startsWith("/checkout")) return null;
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 z-50">
+    <div className="fixed bottom-20 md:bottom-6 right-4 z-40">
       {open ? (
         <div className="relative w-[94vw] max-w-[400px]">
           <button

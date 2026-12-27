@@ -305,13 +305,13 @@ export function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCartOpen(false)}
-            className="fixed inset-0 bg-black/60 z-50"
+            className="fixed inset-0 bg-black/60 z-[60]"
           />
           <motion.aside
             initial={{ x: 380 }}
             animate={{ x: 0 }}
             exit={{ x: 380 }}
-            className="fixed right-0 top-0 h-full w-[92vw] max-w-sm bg-[#FFFFFF] border-l border-[#E4E4E7] z-50 p-5 flex flex-col"
+            className="fixed right-0 top-0 h-full w-[92vw] max-w-sm bg-[#FFFFFF] border-l border-[#E4E4E7] z-[70] p-5 flex flex-col"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Your Cart 🛒</h2>
