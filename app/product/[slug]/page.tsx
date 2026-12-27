@@ -82,6 +82,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               </span>
             ))}
           </div>
+          {user?.role !== "ADMIN" && (
           <div className="flex gap-3 mt-7">
             <button
               onClick={() => add(x.id)}
@@ -99,6 +100,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               Buy Now →
             </button>
           </div>
+          )}
           <p className="text-xs text-zinc-500 mt-4">
             💳 Stripe Card • Cash on Delivery — after payment, your digital memo and
             warranty will be added to Vault.

@@ -132,6 +132,7 @@ export function Nav() {
                 </span>
               )}
             </button>
+            {user?.role !== "ADMIN" && (
             <button
               aria-label="Cart"
               onClick={() => setCartOpen(true)}
@@ -144,6 +145,7 @@ export function Nav() {
                 </span>
               )}
             </button>
+            )}
             {open && (
               <div className="absolute right-0 top-12 w-80 max-w-[90vw] bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3 shadow-2xl z-50">
                 <p className="font-bold text-sm mb-2">Notifications</p>
@@ -260,7 +262,7 @@ export function Nav() {
           </>
         )}
       </AnimatePresence>
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E4E7] grid grid-cols-5 text-[11px]">
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E4E7] grid ${user?.role === "ADMIN" ? "grid-cols-4" : "grid-cols-5"} text-[11px]`}>
         {[
           ["/", FiHome, "Home"],
           ["/orders", FiPackage, "Orders"],
@@ -272,6 +274,7 @@ export function Nav() {
             {label}
           </Link>
         ))}
+        {user?.role !== "ADMIN" ? (
         <button
           onClick={() => setCartOpen(true)}
           className="flex flex-col items-center py-2.5 text-zinc-700 relative"
@@ -284,12 +287,15 @@ export function Nav() {
             </span>
           )}
         </button>
+        ) : null}
       </nav>
     </>
   );
 }
 export function CartDrawer() {
   const { ready, cart, cartOpen, setCartOpen, setQty, cartTotal, product, catalogReady } = useStore();
+  const { user } = useAuth();
+  if (user?.role === "ADMIN") return null; // admin cannot buy
   return (
     <AnimatePresence>
       {cartOpen && (

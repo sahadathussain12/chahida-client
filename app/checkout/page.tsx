@@ -201,6 +201,14 @@ export default function Checkout() {
   };
   const inp =
     "w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-[#7C3AED]";
+  if (user?.role === "ADMIN")
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-10">
+        <h1 className="text-3xl font-extrabold">Checkout</h1>
+        <p className="text-zinc-500 mt-6">Admin accounts cannot place orders. Customers and sellers can buy.</p>
+        <Link href="/dashboard/admin" className="text-[#D97706] font-bold">Go to Admin Dashboard →</Link>
+      </div>
+    );
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold">Checkout</h1>

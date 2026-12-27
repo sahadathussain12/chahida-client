@@ -4,10 +4,12 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Product, fmt, priceOf } from "@/lib/data";
 import { useStore } from "./store";
+import { useAuth } from "./auth-provider";
 import { FiHeart } from "react-icons/fi";
 
 export function ProductCard({ x }: { x: Product }) {
   const { add, toggleWish, isWished } = useStore();
+  const { user } = useAuth();
   const wished = isWished(x.id);
   const off = x.discountPrice ? Math.round((1 - x.discountPrice / x.price) * 100) : 0;
   return (
@@ -73,12 +75,14 @@ export function ProductCard({ x }: { x: Product }) {
             </span>
           )}
         </p>
+        {user?.role !== "ADMIN" && (
         <button
           onClick={() => add(x.id)}
           className="bg-[#7C3AED] text-white hover:bg-indigo-500 active:scale-95 transition rounded-xl px-3 sm:px-3.5 py-2 text-sm font-bold shrink-0"
         >
           Add 🛒
         </button>
+        )}
       </div>
     </motion.div>
   );
