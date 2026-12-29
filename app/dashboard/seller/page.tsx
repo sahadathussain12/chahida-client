@@ -200,7 +200,7 @@ export default function SellerDashboard() {
     ["📦 My Products", stats.productCount],
     ["🧺 Total Stock", stats.totalStock],
     ["⚠️ Low Stock", stats.lowStockCount],
-    ["🛒 Order", stats.orderCount],
+    ["🛒 Orders", stats.orderCount],
     ["✅ Sold", `${stats.unitsSold} pcs`],
     ["💰 Revenue Estimate", fmt(stats.revenueEstimate)],
     ["💳 Paid Revenue", fmt(stats.paidRevenue)],
@@ -229,6 +229,16 @@ export default function SellerDashboard() {
           </div>
         ))}
       </div>
+
+      {!loading && user.role === "SELLER" && products.length === 0 && (
+        <p className="mt-6 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          Your dashboard is empty because this seller account has not added any
+          products yet. The products already in the shop belong to Chahida
+          Official, so they do not appear here — and orders, stock and revenue
+          only count your own products. Add your first product with the form
+          below and it will show up here and in the shop.
+        </p>
+      )}
 
       <div className="grid lg:grid-cols-[380px_1fr] gap-6 mt-10 items-start">
         <form onSubmit={addProduct} className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-3xl p-5 space-y-3">

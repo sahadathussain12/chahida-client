@@ -1,11 +1,21 @@
 "use client";
 import { FaWhatsapp } from "react-icons/fa";
-// WhatsApp contact. Real number comes from NEXT_PUBLIC_WHATSAPP_NUMBER
-// (Sahadat will provide it later). Until then a clearly-demo placeholder
-// number is used — never his personal number.
-const RAW_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
-export const WHATSAPP_NUMBER = RAW_WHATSAPP.length >= 11 ? RAW_WHATSAPP : "8801XXXXXXXXX";
-export const WHATSAPP_IS_DEMO = RAW_WHATSAPP.length < 11;
+// WhatsApp contact. Real number comes from NEXT_PUBLIC_WHATSAPP_NUMBER.
+// wa.me links need full international format with no leading 0, so accept
+// the number however it was entered in env — local 01XXXXXXXXX, bare
+// 1XXXXXXXXX, +8801XXXXXXXXX or 8801XXXXXXXXX — and normalize all of them
+// to 8801XXXXXXXXX before building any link or display value. Anything
+// that is not a valid Bangladeshi mobile falls back to the demo number.
+export function normalizeWhatsApp(raw: string): string {
+  const digits = (raw || "").replace(/[^0-9]/g, "");
+  let normalized = digits;
+  if (/^01[3-9]\d{8}$/.test(digits)) normalized = `880${digits.slice(1)}`;
+  else if (/^1[3-9]\d{8}$/.test(digits)) normalized = `880${digits}`;
+  return /^8801[3-9]\d{8}$/.test(normalized) ? normalized : "";
+}
+const NORMALIZED_WHATSAPP = normalizeWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "");
+export const WHATSAPP_NUMBER = NORMALIZED_WHATSAPP || "8801XXXXXXXXX";
+export const WHATSAPP_IS_DEMO = !NORMALIZED_WHATSAPP;
 export const whatsappLink = (msg = "Assalamu Alaikum! I want to order from Chahida.") =>
   `https://wa.me/${WHATSAPP_NUMBER.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(msg)}`;
 export function WhatsAppButton() {

@@ -21,6 +21,7 @@ import {
   FiLogOut,
   FiUserPlus,
   FiBriefcase,
+  FiTrash2,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
@@ -28,7 +29,7 @@ import { whatsappLink, WHATSAPP_NUMBER, WHATSAPP_IS_DEMO } from "./whatsapp";
 import { Spinner } from "./spinner";
 const MOBILE_MENU_LINKS = [
   { href: "/", label: "Home", Icon: FiHome },
-  { href: "/#categories", label: "Shop / Categories", Icon: FiGrid },
+  { href: "/shop", label: "Shop", Icon: FiGrid },
   { href: "/orders", label: "My Orders", Icon: FiPackage },
   { href: "/dashboard/vault", label: "Warranty Vault", Icon: FiShield },
   { href: "/wishlist", label: "Wishlist", Icon: FiHeart },
@@ -59,7 +60,7 @@ export function Nav() {
             </span>
           </Link>
           <nav className="hidden md:flex gap-5 text-sm text-zinc-700 ml-4">
-            <Link href="/" className="hover:text-zinc-900">
+            <Link href="/shop" className="hover:text-zinc-900">
               Shop
             </Link>
             <Link href="/orders" className="hover:text-zinc-900">
@@ -362,7 +363,17 @@ export function CartDrawer() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-bold">{fmt(priceOf(x) * i.qty)}</p>
+                    <div className="flex flex-col items-end gap-2">
+                      <p className="font-bold">{fmt(priceOf(x) * i.qty)}</p>
+                      <button
+                        aria-label={`Remove ${x.title} from cart`}
+                        title="Remove from cart"
+                        onClick={() => setQty(i.id, 0)}
+                        className="flex items-center gap-1 text-xs font-semibold text-[#EF4444] hover:text-red-700"
+                      >
+                        <FiTrash2 size={14} /> Remove
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -421,8 +432,8 @@ export function Footer() {
           <p className="mt-2">Message us on WhatsApp for orders, delivery or warranty.</p>
         </div>
         <div>
-          <p className="text-zinc-900 font-bold mb-2">Automation</p>
-          <p>n8n / Zapier order alerts, Airtable CRM sync, warranty reminders.</p>
+          <p className="text-zinc-900 font-bold mb-2">Order updates</p>
+          <p>Order confirmation by email, warranty reminders, and support on WhatsApp.</p>
         </div>
       </div>
     </footer>
